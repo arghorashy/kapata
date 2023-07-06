@@ -1,3 +1,4 @@
+import event_emitter as events
 
 MINS_IN_HOURS = 60
 HOURS_IN_DAYS = 24
@@ -8,16 +9,22 @@ MINS_IN_DAYS = MINS_IN_HOURS * HOURS_IN_DAYS
 MINS_IN_MONTH = MINS_IN_DAYS * DAYS_IN_MONTH
 MINS_IN_YEAR = MINS_IN_MONTH * MONTHS_IN_YEAR
 
-class Time:
-    
+
+class Clock:
     def __init__(self):
         self.timestep = 0
+        self.emitter = events.EventEmitter()
 
     def get_real_timedate(self):
         return timestep_to_real_timedate(self.timestep)
-    
-    def increment_timestep(self):
+
+    def tick(self):
         self.timestep += 1
+        self.emitter.emit('tick')
+
+    def on_tick(self, callback):
+        self.emitter.on('tick', callback)
+
 
 def timestep_to_real_timedate(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)
