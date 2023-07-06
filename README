@@ -1,0 +1,7 @@
+We ran 
+  python3 -m pip install --user pipenv
+to set things up so that, instead of 
+  pip install <package name>
+we can use 
+  pipenv install <package name>
+so it all gets tracked in the Pipfile.
