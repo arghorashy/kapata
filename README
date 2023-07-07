@@ -1,6 +1,6 @@
 We ran 
   python3 -m pip install --user pipenv
-to set things up so that, instead of 
+to set things up so that, in addtion to 
   pip install <package name>
 we can use 
   pipenv install <package name>
