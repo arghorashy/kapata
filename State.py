@@ -1,7 +1,7 @@
 from IDGenerator import IDGenerator
 from Weather import Weather
 from Clock import Clock
-from Map import Map
+from WorldMap import WorldMap
 
 
 class State:
@@ -10,4 +10,4 @@ class State:
         self.clock = Clock()
         self.weather = Weather(self.clock)
         self.ids = IDGenerator
-        self.map = Map()
+        self.map = WorldMap()
