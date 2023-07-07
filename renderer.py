@@ -1,7 +1,7 @@
 import sys
-from State import State
+from world_state import State
 from colorist import ColorRGB, BgColorRGB
-from kapata_types import Terrain
+from world_types import Terrain
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
@@ -31,8 +31,6 @@ class Renderer:
         print(content)
         self.render_count += 1
         
-
-
 
 def delete_lines(n):
     for i in range(0, n):

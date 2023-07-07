@@ -1,8 +1,6 @@
 import time
-import sys
-from colorist import ColorRGB, BgColorRGB
-from State import State
-from Renderer import Renderer
+from world_state import State
+from renderer import Renderer
 
 state = State()
 renderer = Renderer(state)

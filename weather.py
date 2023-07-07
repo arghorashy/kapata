@@ -1,6 +1,6 @@
 import random
 
-from Clock import Clock
+from world_clock import Clock
 
 TEMP_TARGET = 20
 TEMP_MAX_DEVIATION = 15

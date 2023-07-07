@@ -1,7 +1,7 @@
-from IDGenerator import IDGenerator
-from Weather import Weather
-from Clock import Clock
-from WorldMap import WorldMap
+from id_generator import IDGenerator
+from weather import Weather
+from world_clock import Clock
+from world_map import WorldMap
 
 
 class State:
