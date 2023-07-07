@@ -11,7 +11,6 @@ class Renderer:
         self.nothing_rendered = True
         self.state = state
         state.clock.on_tick(self.render)
-        self.render_count = 1
 
     def render(self):
         map = self.state.map.map
@@ -23,14 +22,13 @@ class Renderer:
             content += '\n'
 
         if not self.nothing_rendered:
+            # Add one to account for the fact that an extra line gets printed.
             delete_lines(len(map) + 1)
         else:
             self.nothing_rendered = False
             
         
-        print(content)
-        self.render_count += 1
-        
+        print(content)        
 
 def delete_lines(n):
     for i in range(0, n):
