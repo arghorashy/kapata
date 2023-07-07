@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "3f3a1878a8cae5328ff5c6aee8a86ab48eb5a7bbb42d40105f6e4a9b25190602"
+            "sha256": "4f8317e96fcb6a2ae669d2504b35e4139812511be8f149c1bdd892a9164aa2c5"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -16,6 +16,14 @@
         ]
     },
     "default": {
+        "colorist": {
+            "hashes": [
+                "sha256:286dcee371b0b60de881d7fa7a205e46f9c69cee87ed3235dded65bd1472539b",
+                "sha256:956779d76a5e8dd8bcaa747ef38e49b4c33ffb93102a51b99931082277d00b8f"
+            ],
+            "index": "pypi",
+            "version": "==1.6.0"
+        },
         "pyeventemitter": {
             "hashes": [
                 "sha256:4a7639ab46d0c14c3f35e020bcbd55a71faeee32295a9fb4e06865e904695d2d"
