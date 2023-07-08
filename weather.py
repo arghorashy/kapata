@@ -15,7 +15,7 @@ class Weather:
         self.temp = TEMP_TARGET
         clock.on_tick(self.tick)
 
-    def tick(self):
+    def tick(self, timestep):
         temps = range(TEMP_MIN, TEMP_MAX + 1)
         weights = [0] * len(temps)
         for ii in range(0, len(temps)):

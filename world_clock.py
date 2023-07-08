@@ -18,12 +18,17 @@ class Clock:
     def get_real_timedate(self):
         return timestep_to_real_timedate(self.timestep)
 
-    def tick(self):
-        self.timestep += 1
-        self.emitter.emit('tick')
+    def quarter_tick(self):
+        self.timestep += 0.25
+        self.emitter.emit('quarter_tick', timestep=self.timestep)
+        if self.timestep % 1 == 0:
+            self.emitter.emit('tick', timestep=self.timestep)
 
     def on_tick(self, callback):
         self.emitter.on('tick', callback)
+
+    def on_quarter_tick(self, callback):
+        self.emitter.on('quarter_tick', callback)
 
 
 def timestep_to_real_timedate(step):

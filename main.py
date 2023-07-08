@@ -6,5 +6,5 @@ state = State()
 renderer = Renderer(state)
 
 while True:
-    state.clock.tick()
+    state.clock.quarter_tick()
     time.sleep(0.05)
