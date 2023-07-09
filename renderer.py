@@ -21,8 +21,8 @@ class Renderer:
         map = self.state.map.map
         maps = self.get_maps()
         if not self.nothing_rendered:
-            # Add one to account for the fact that an extra line gets printed.
-            delete_lines(len(map) + 10)
+            # Add 1 to account for the fact that an extra line gets printed.
+            delete_lines(len(map) + 1)
         else:
             self.nothing_rendered = False
         if timestep % 0.5 == 0:
@@ -70,7 +70,7 @@ class Renderer:
     def get_map_items_by_coords(self):
         lookup = dict()
         for villager in self.state.map_items.values():
-            lookup[villager.loc] = villager
+            lookup[villager.get_loc()] = villager
         return lookup
 
 def get_colour(terrain):
