@@ -38,6 +38,7 @@ class Renderer:
         if self.passive_canvas_cache is None or self.active_canvas_cache is None:
             self.build_passive_map()
             self.build_active_map(self.passive_canvas_cache)
+            self.render_overlay()
         if self.passive_canvas_cache is None or self.active_canvas_cache is None:
             raise Exception()
         return (self.passive_canvas_cache, self.active_canvas_cache)
@@ -64,6 +65,11 @@ class Renderer:
         for loc, item in lookup.items():
             if isinstance(item, Villager):
                 self.active_canvas_cache.set_cell(loc, 'X')
+                
+    def render_overlay(self):
+        maps = self.get_maps()
+        maps[0].render_box(0, 0, 15, 3)
+        maps[1].render_box(0, 0, 15, 3)
 
 def get_colour(terrain):
     if terrain == Terrain.GRASS:
