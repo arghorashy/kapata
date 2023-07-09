@@ -1,7 +1,10 @@
 import sys
+from map_item_selectors import get_map_items_by_coords
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
 from world_types import Terrain
+from canvas import Canvas
+from villager import Villager
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
@@ -14,8 +17,8 @@ class Renderer:
         state.clock.on_quarter_tick(self.render)
         state.clock.on_tick(self.clear_cache)
 
-        self.passive_map_cache = None
-        self.active_map_cache = None
+        self.passive_canvas_cache = None
+        self.active_canvas_cache = None
 
     def render(self, timestep):
         map = self.state.map.map
@@ -26,52 +29,41 @@ class Renderer:
         else:
             self.nothing_rendered = False
         if timestep % 0.5 == 0:
-            print(maps[1])
+            print(maps[1].to_string())
         else:
-            print(maps[0])       
+            print(maps[0].to_string())     
+              
 
     def get_maps(self):
-        if self.passive_map_cache is None or self.active_map_cache is None:
+        if self.passive_canvas_cache is None or self.active_canvas_cache is None:
             self.build_passive_map()
-            self.build_active_map()
-        return (self.passive_map_cache, self.active_map_cache)
+            self.build_active_map(self.passive_canvas_cache)
+        if self.passive_canvas_cache is None or self.active_canvas_cache is None:
+            raise Exception()
+        return (self.passive_canvas_cache, self.active_canvas_cache)
 
     def clear_cache(self, timestep):
-        self.passive_map_cache = None
-        self.active_map_cache = None
+        self.passive_canvas_cache = None
+        self.active_canvas_cache = None
 
     def build_passive_map(self):
-        map = self.state.map.map
-        content = ""
-        for row in map:
-            for col in row:
-                colour = get_colour(col)
-                char = get_char(col)
-                content += f"{colour}{char}{colour.OFF}"
-            content += '\n'
-        self.passive_map_cache = content
-
-    def build_active_map(self):
-        map = self.state.map.map
-        lookup = self.get_map_items_by_coords()
-        content = ""
-        for ii, row in enumerate(map):
+        map = self.state.map
+        self.passive_canvas_cache = Canvas(map.get_width(), map.get_height())
+        for ii, row in enumerate(map.map):
             for jj, col in enumerate(row):
-                coord = (jj, ii)
-                if coord in lookup:
-                    content += 'X'
-                    continue
                 colour = get_colour(col)
                 char = get_char(col)
-                content += f"{colour}{char}{colour.OFF}"
-            content += '\n'
-        self.active_map_cache = content
+                self.passive_canvas_cache.set_cell(
+                    (jj, ii),
+                    f"{colour}{char}{colour.OFF}",
+                )
 
-    def get_map_items_by_coords(self):
-        lookup = dict()
-        for villager in self.state.map_items.values():
-            lookup[villager.get_loc()] = villager
-        return lookup
+    def build_active_map(self, passive_canvas):
+        self.active_canvas_cache = passive_canvas.copy()
+        lookup = get_map_items_by_coords(self.state)
+        for loc, item in lookup.items():
+            if isinstance(item, Villager):
+                self.active_canvas_cache.set_cell(loc, 'X')
 
 def get_colour(terrain):
     if terrain == Terrain.GRASS:
@@ -83,7 +75,9 @@ def get_colour(terrain):
     raise Exception()
     
 def get_char(terrain):
-    if terrain == Terrain.GRASS or terrain == Terrain.WATER:
+    if terrain == Terrain.GRASS:
+        return '~'
+    elif terrain == Terrain.WATER:
         return '~'
     elif terrain == Terrain.TREE:
         return 'T'

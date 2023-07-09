@@ -23,3 +23,9 @@ def get_map_items_by_type(
             chosen: TMapItemBase = map_item
             output[id] = chosen
     return output
+
+def get_map_items_by_coords(state: State):
+    lookup = dict()
+    for item in state.map_items.values():
+        lookup[item.get_loc()] = item
+    return lookup
