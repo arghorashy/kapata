@@ -24,8 +24,8 @@ class MultiCanvas:
     def render_box(self, x, y, width, height, canvas_ids=[0]):
         if (width < 2 or height < 2):
             raise Exception()
-        horz_border = set([x, x + height - 1])
-        vert_border = set([y, y + width - 1])
+        horz_border = set([y, y + height - 1])
+        vert_border = set([x, x + width - 1])
         for ii in canvas_ids:
             for jj in range(x, x + width):
                 for kk in range(y, y + height):

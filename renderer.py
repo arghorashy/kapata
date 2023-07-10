@@ -11,6 +11,9 @@ water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
 tree = ColorRGB(5, 97, 23)
 
+RIGHT_PANEL_WIDTH_OUTSIDE = 15
+RIGHT_PANEL_WIDTH_INSIDE = RIGHT_PANEL_WIDTH_OUTSIDE - 2
+
 
 class Renderer:
     def __init__(self, state: State):
@@ -44,10 +47,14 @@ class Renderer:
 
     def build_canvas(self) -> MultiCanvas:
         map = self.state.map
-        self.canvas_cache = MultiCanvas(map.get_width(), map.get_height(), 2)
+        self.canvas_cache = MultiCanvas(
+            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE, 
+            map.get_height(), 
+            2, # number of canvases
+        )
         self.render_passive_layer()
         self.render_villager_overlay()
-        self.render_box_overlay()
+        self.render_right_panel()
         return self.canvas_cache
 
     def render_passive_layer(self):
@@ -73,10 +80,17 @@ class Renderer:
             if isinstance(item, Villager):
                 canvas.set_cell(loc, 'X', [1])
 
-    def render_box_overlay(self):
+    def render_right_panel(self):
+        map = self.state.map
         canvas = nonethrows(self.canvas_cache,
                             'canvas_cache should be non-None.')
-        canvas.render_box(0, 0, 15, 3, [0,1])
+        canvas.render_box(
+            map.get_width(), 
+            0, 
+            RIGHT_PANEL_WIDTH_OUTSIDE, 
+            map.get_height(), 
+            [0,1],
+        )
 
 
 def get_colour(terrain):
