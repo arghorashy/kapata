@@ -1,3 +1,4 @@
+from job_selectors import get_how_many_jobs_by_type
 from map_item_selectors import get_map_items_by_type
 from resource_storage import ResourceType
 from tree import Tree
@@ -29,6 +30,12 @@ class Mastermind:
                         break
             
     def _should_cut_trees(self):
+        wood = self._state.storage.get_amount(ResourceType.WOOD)
+        trees = get_map_items_by_type(self._state, Tree)
+        cutting_trees = get_how_many_jobs_by_type(self._state, JobType.CUT_TREE)
+        return wood < 50 and len(trees) > 0 and cutting_trees < 2
+    
+    def _should_build_fire(self):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
         trees = get_map_items_by_type(self._state, Tree)
         return wood < 50 and len(trees) > 0
