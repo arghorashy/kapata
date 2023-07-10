@@ -1,13 +1,13 @@
 import copy
 
-from utils import Coords
+from utils import CharMap, Coords
 
 
 class MultiCanvas:
     def __init__(self, width, height, no_canvases=1):
         if int(no_canvases) != no_canvases or no_canvases < 1:
             raise Exception()
-        self.canvases: list[list[list[str]]] = []
+        self.canvases: list[CharMap] = []
         for ii in range(0, no_canvases):
             canvas = []
             for jj in range(0, height):
@@ -38,6 +38,18 @@ class MultiCanvas:
                         self.set_cell(coord, '|', [ii])
                     else:
                         self.set_cell(coord, ' ', [ii])
+
+    def render_char_map(self, loc: Coords, char_map: CharMap, canvas_ids=[0]): 
+        x0, y0 = loc
+        for canvas_id in canvas_ids:
+            canvas = self.canvases[canvas_id]
+            for (ii, row) in enumerate(char_map):
+                for (jj, char) in enumerate(row):
+                    dx = jj
+                    dy = ii
+                    canvas[y0 + dy][x0 + dx] = char
+                    
+
 
     def to_string(self, canvas_id):
         content = ''

@@ -18,15 +18,6 @@ def get_valid_positions(state: State):
                 valid_pos.add((jj, ii))
     return valid_pos
 
-def get_tree_positions(state: State):
-    pos = set()
-    map = state.map.map
-    for ii, row in enumerate(map):
-        for jj, col in enumerate(row):
-            if col == Terrain.TREE:
-                pos.add((jj, ii))
-    return pos
-
 def get_water_positions(state: State):
     pos = set()
     map = state.map.map

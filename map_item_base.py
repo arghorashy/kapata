@@ -1,6 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
-from utils import Coords
+from utils import CharMap, Coords
 from typing import TYPE_CHECKING
 
 
@@ -10,11 +10,12 @@ if TYPE_CHECKING:
 
 
 class MapItemBase:
-    def __init__(self, state: State, x: int, y: int):
+    def __init__(self, state: State, x: int, y: int, is_static: bool):
         self._state = state
         self._id = self._state.ids.next()
         self._loc = (x, y)
         self._type = type
+        self._is_static = is_static
         self._state.add_map_item(self)
 
     def get_id(self) -> int:
@@ -22,3 +23,9 @@ class MapItemBase:
 
     def get_loc(self) -> Coords:
         return self._loc
+    
+    def is_static(self) -> bool:
+        return self._is_static
+    
+    def render(self) -> CharMap:
+        raise Exception('Not implemented.')

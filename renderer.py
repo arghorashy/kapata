@@ -1,5 +1,5 @@
 import sys
-from map_item_selectors import get_map_items_by_coords
+from map_item_selectors import get_map_items_by_coords, get_static_map_items
 from utils import nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
@@ -9,7 +9,6 @@ from villager import Villager
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
-tree = ColorRGB(5, 97, 23)
 
 RIGHT_PANEL_WIDTH_OUTSIDE = 15
 RIGHT_PANEL_WIDTH_INSIDE = RIGHT_PANEL_WIDTH_OUTSIDE - 2
@@ -48,19 +47,19 @@ class Renderer:
     def build_canvas(self) -> MultiCanvas:
         map = self.state.map
         self.canvas_cache = MultiCanvas(
-            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE, 
-            map.get_height(), 
-            2, # number of canvases
+            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
+            map.get_height(),
+            2,  # number of canvases
         )
-        self.render_passive_layer()
+        self.render_background()
+        self.render_static_items()
         self.render_villager_overlay()
         self.render_right_panel()
         return self.canvas_cache
 
-    def render_passive_layer(self):
+    def render_background(self):
         map = self.state.map
-        canvas = nonethrows(self.canvas_cache,
-                            'canvas_cache should be non-None.')
+        canvas = self.get_canvas()
         for ii, row in enumerate(map.map):
             for jj, col in enumerate(row):
                 colour = get_colour(col)
@@ -71,10 +70,19 @@ class Renderer:
                     [0, 1]
                 )
 
+    def render_static_items(self):
+        items = get_static_map_items(self.state)
+        canvas = self.get_canvas()
+        for item in items:
+            canvas.render_char_map(
+                item.get_loc(),
+                item.render(),
+                [0,1]
+            )
+
     def render_villager_overlay(self):
         map = self.state.map
-        canvas = nonethrows(self.canvas_cache,
-                            'canvas_cache should be non-None.')
+        canvas = self.get_canvas()
         lookup = get_map_items_by_coords(self.state)
         for loc, item in lookup.items():
             if isinstance(item, Villager):
@@ -82,14 +90,13 @@ class Renderer:
 
     def render_right_panel(self):
         map = self.state.map
-        canvas = nonethrows(self.canvas_cache,
-                            'canvas_cache should be non-None.')
+        canvas = self.get_canvas()
         canvas.render_box(
-            map.get_width(), 
-            0, 
-            RIGHT_PANEL_WIDTH_OUTSIDE, 
-            map.get_height(), 
-            [0,1],
+            map.get_width(),
+            0,
+            RIGHT_PANEL_WIDTH_OUTSIDE,
+            map.get_height(),
+            [0, 1],
         )
 
 
@@ -98,8 +105,6 @@ def get_colour(terrain):
         return grass
     elif terrain == Terrain.WATER:
         return water
-    elif terrain == Terrain.TREE:
-        return tree
     raise Exception()
 
 
@@ -108,8 +113,6 @@ def get_char(terrain):
         return '~'
     elif terrain == Terrain.WATER:
         return '~'
-    elif terrain == Terrain.TREE:
-        return 'T'
 
 
 def delete_lines(n):

@@ -2,6 +2,7 @@ from typing import TypeAlias, TypeVar
 
 
 Coords: TypeAlias = tuple[int, int]
+CharMap: TypeAlias = list[list[str]]
 TType = TypeVar('TType')
 
 def sign(num):

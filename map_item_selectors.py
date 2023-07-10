@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 TMapItemBase = TypeVar('TMapItemBase', bound='MapItemBase')
 
-    
+
 def get_map_items_by_type(
     state: State, 
     map_item_class: type[TMapItemBase],
@@ -29,3 +29,7 @@ def get_map_items_by_coords(state: State):
     for item in state.map_items.values():
         lookup[item.get_loc()] = item
     return lookup
+
+def get_static_map_items(state: State) -> list[MapItemBase]:
+    items = list(state.map_items.values())
+    return list(filter(lambda item: item.is_static(), items))

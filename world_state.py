@@ -1,11 +1,13 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations 
 from id_generator import IDGenerator
+from resource_storage import ResourceStorage
 from weather import Weather
 from world_clock import Clock
 from world_map import WorldMap
 from villager import Villager
 from typing import TYPE_CHECKING, Mapping
+from tree import Tree
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -20,12 +22,26 @@ class State:
         self.ids = IDGenerator()
         self.map = WorldMap()
         self.map_items: dict[int, MapItemBase] = dict()
+        self.storage = ResourceStorage()
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)
+        Tree(self, 0, 0)
+        Tree(self, 1, 0)
+        Tree(self, 0, 1)
+        Tree(self, 1, 1)
+        Tree(self, 2, 1)
+        Tree(self, 1, 2)
+        Tree(self, 5, 5)
+        Tree(self, 6, 5)
+        Tree(self, 5, 6)
+        Tree(self, 6, 6)
 
     def add_map_item(self, item: MapItemBase):
         self.map_items[item.get_id()] = item
+
+    def remove_map_item(self, id):
+        del self.map_items[id]
         
     def get_map_items(self) -> Mapping[int, MapItemBase]:
         return self.map_items
