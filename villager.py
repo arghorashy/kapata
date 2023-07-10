@@ -95,8 +95,7 @@ class Villager(MapItemBase):
         if (job['tick']()):
             self._job = None
 
-
-def render(self) -> CharMap:
-    return [
-        ['X']
-    ]
+    def render(self) -> CharMap:
+        return [
+            ['X']
+        ]

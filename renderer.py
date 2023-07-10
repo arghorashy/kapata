@@ -1,5 +1,5 @@
 import sys
-from map_item_selectors import get_map_items_by_coords, get_static_map_items
+from map_item_selectors import get_map_items_by_type, get_static_map_items
 from utils import nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
@@ -83,10 +83,13 @@ class Renderer:
     def render_villager_overlay(self):
         map = self.state.map
         canvas = self.get_canvas()
-        lookup = get_map_items_by_coords(self.state)
-        for loc, item in lookup.items():
-            if isinstance(item, Villager):
-                canvas.set_cell(loc, 'X', [1])
+        villagers = get_map_items_by_type(self.state, Villager)
+        for villager in villagers.values():
+            canvas.render_char_map(
+                villager.get_loc(), 
+                villager.render(), 
+                [1],
+            )
 
     def render_right_panel(self):
         map = self.state.map
