@@ -27,6 +27,11 @@ class ResourceStorage:
             self._amounts[type] = 0
         self._amounts[type] += delta
 
+    def get_amount(self, type: ResourceType) -> int:
+        if type not in self._amounts:
+            return 0
+        return self._amounts[type]
+
     def get_resource_info(self) -> list[ResourceInfo]:
         output = []
         for (type, amount) in self._amounts.items():

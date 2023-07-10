@@ -1,4 +1,5 @@
 from map_item_selectors import get_map_items_by_type
+from resource_storage import ResourceType
 from tree import Tree
 from world_state import State
 from villager import JobType, Villager
@@ -16,13 +17,20 @@ class Mastermind:
         for villager in villagers.values():
             if villager.get_nullable_job() is not None:
                 continue
-            for tree in trees.values():
-                if tree not in self._planned_trees:
-                    self._planned_trees.add(tree)
-                    villager.set_job({
-                        'type': JobType.CUT_TREE,
-                        'loc': tree.get_loc(),
-                        'tick': tree.cut_tree
-                    })
-                    break
+            if self._should_cut_trees():
+                for tree in trees.values():
+                    if tree not in self._planned_trees:
+                        self._planned_trees.add(tree)
+                        villager.set_job({
+                            'type': JobType.CUT_TREE,
+                            'loc': tree.get_loc(),
+                            'tick': tree.cut_tree
+                        })
+                        break
+            
+    def _should_cut_trees(self):
+        wood = self._state.storage.get_amount(ResourceType.WOOD)
+        trees = get_map_items_by_type(self._state, Tree)
+        return wood < 50 and len(trees) > 0
+        
             
