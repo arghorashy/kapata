@@ -7,19 +7,21 @@ class MultiCanvas:
     def __init__(self, width, height, no_canvases=1):
         if int(no_canvases) != no_canvases or no_canvases < 1:
             raise Exception()
-        self.canvases: list[CharMap] = []
+        self._width = width
+        self._height = height
+        self._canvases: list[CharMap] = []
         for ii in range(0, no_canvases):
             canvas = []
             for jj in range(0, height):
                 canvas.append([])
                 for kk in range(0, width):
                     canvas[jj].append(' ')
-            self.canvases.append(canvas)
+            self._canvases.append(canvas)
 
     def set_cell(self, coords: Coords, char, canvas_ids=[0]):
         x, y = coords
         for ii in canvas_ids:
-            self.canvases[ii][y][x] = char
+            self._canvases[ii][y][x] = char
 
     def render_box(self, x, y, width, height, canvas_ids=[0]):
         if (width < 2 or height < 2):
@@ -42,18 +44,28 @@ class MultiCanvas:
     def render_char_map(self, loc: Coords, char_map: CharMap, canvas_ids=[0]): 
         x0, y0 = loc
         for canvas_id in canvas_ids:
-            canvas = self.canvases[canvas_id]
+            canvas = self._canvases[canvas_id]
             for (ii, row) in enumerate(char_map):
                 for (jj, char) in enumerate(row):
                     dx = jj
                     dy = ii
                     canvas[y0 + dy][x0 + dx] = char
-                    
 
-
+    def render_string(self, loc: Coords, string: str, canvas_ids=[0]):
+        x0, y0 = loc
+        if y0 < 0 or y0 >= self._height or x0 < 0:
+            raise Exception()
+        for canvas_id in canvas_ids:
+            canvas = self._canvases[canvas_id]
+            for dx, char in enumerate(string):
+                x = x0 + dx
+                if x > self._width:
+                    raise Exception()
+                canvas[y0][x] = char
+                
     def to_string(self, canvas_id):
         content = ''
-        for ii, row in enumerate(self.canvases[canvas_id]):
+        for ii, row in enumerate(self._canvases[canvas_id]):
             for jj, col in enumerate(row):
                 content += row[jj]
             content += '\n'

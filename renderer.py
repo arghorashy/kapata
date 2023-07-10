@@ -99,6 +99,14 @@ class Renderer:
             [0, 1],
         )
 
+        resource_infos = self.state.storage.get_resource_info()
+        for ii, ri in enumerate(resource_infos):
+            canvas.render_string(
+                (map.get_width() + 2, 1 + ii),
+                ri['list_entry'],
+                [0,1]
+            )
+
 
 def get_colour(terrain):
     if terrain == Terrain.GRASS:
