@@ -1,5 +1,5 @@
 import random
-import math
+from syslog import LOG_DEBUG
 from typing import Callable, TypedDict
 from position_selectors import get_closest_water_position, get_valid_positions
 from world_types import Terrain
@@ -10,6 +10,7 @@ from enum import Enum
 
 class JobType(Enum):
     CUT_TREE = 1
+    BUILD_FIRE = 2
 
 
 class Job(TypedDict):
@@ -44,6 +45,8 @@ class Villager(MapItemBase):
             self.random_walk()
         elif self._job['type'] == JobType.CUT_TREE:
             self.cut_tree()
+        elif self._job['type'] == JobType.BUILD_FIRE:
+            self.build_fire()
 
     def execute_walk(self, newloc):
         self._loc = newloc
@@ -78,22 +81,31 @@ class Villager(MapItemBase):
         if newloc in valid_pos:
             self.execute_walk(newloc)
 
-    def walk_to_tree(self):
-        tree_loc = self.get_job()['loc']
-        dir = (sign(tree_loc[0]-self._loc[0]), sign(tree_loc[1]-self._loc[1]))
+    def walk_to_job(self):
+        job_loc = self.get_job()['loc']
+        dir = (sign(job_loc[0]-self._loc[0]), sign(job_loc[1]-self._loc[1]))
         if dir[0] == 0 and dir[1] == 0:
             return True
         self.walk_towards(dir)
         return False
 
     def cut_tree(self):
-        if not self.walk_to_tree():
+        if not self.walk_to_job():
             return
         map = self._state.map.map
         job = self.get_job()
         self._thirst += 3 * random.uniform(0, 1)
         if (job['tick']()):
-            self._job = None
+            self.set_job(None)
+    
+    def build_fire(self):
+        if not self.walk_to_job():
+            return
+        map = self._state.map.map
+        job = self.get_job()
+        self._thirst += 3 * random.uniform(0, 1)
+        if job['tick']():
+            self.set_job(None)
 
     def render(self) -> CharMap:
         return [

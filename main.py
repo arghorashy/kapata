@@ -9,4 +9,4 @@ mastermind = Mastermind(state)
 
 while True:
     state.clock.quarter_tick()
-    time.sleep(0.05)
+    time.sleep(0.1)

@@ -18,10 +18,9 @@ class Tree(MapItemBase):
         ]
     
     def cut_tree(self) -> bool:
-        self._hitpoints -= 1
+        self._hitpoints -= 25
         if self._hitpoints > 0:
             return False
         self._state.storage.increment_resource(ResourceType.WOOD, 50)
-        self._state.remove_map_item(self._id)
-        del self
+        self.die()
         return True

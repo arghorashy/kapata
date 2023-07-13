@@ -1,5 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
+from emitter_token import EmitterTokenBase
 from utils import CharMap, Coords
 from typing import TYPE_CHECKING
 
@@ -16,6 +17,7 @@ class MapItemBase:
         self._loc = (x, y)
         self._type = type
         self._is_static = is_static
+        self._token = EmitterTokenBase()
         self._state.add_map_item(self)
 
     def get_id(self) -> int:
@@ -26,6 +28,12 @@ class MapItemBase:
     
     def is_static(self) -> bool:
         return self._is_static
+    
+    def die(self):
+        self._token.unlisten()
+        self._state.remove_map_item(self._id)
+        if self is None:
+            del self
     
     def render(self) -> CharMap:
         raise Exception('Not implemented.')

@@ -1,3 +1,4 @@
+from fire import Fire
 from job_selectors import get_how_many_jobs_by_type
 from map_item_selectors import get_map_items_by_type
 from resource_storage import ResourceType
@@ -18,7 +19,14 @@ class Mastermind:
         for villager in villagers.values():
             if villager.get_nullable_job() is not None:
                 continue
-            if self._should_cut_trees():
+            elif self._should_build_fire():
+                fire = Fire(self._state, 15, 15)
+                villager.set_job({
+                    'type': JobType.BUILD_FIRE,
+                    'loc': fire.get_loc(),
+                    'tick': fire.build_fire
+                })
+            elif self._should_cut_trees():
                 for tree in trees.values():
                     if tree not in self._planned_trees:
                         self._planned_trees.add(tree)
@@ -28,6 +36,7 @@ class Mastermind:
                             'tick': tree.cut_tree
                         })
                         break
+                continue
             
     def _should_cut_trees(self):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
@@ -37,7 +46,7 @@ class Mastermind:
     
     def _should_build_fire(self):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
-        trees = get_map_items_by_type(self._state, Tree)
-        return wood < 50 and len(trees) > 0
+        fires = get_map_items_by_type(self._state, Fire)
+        return wood > 5 and len(fires) == 0
         
             
