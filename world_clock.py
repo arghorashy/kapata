@@ -24,11 +24,11 @@ class Clock:
         if self._timestep % 1 == 0:
             self._emitter.emit('tick', timestep=self._timestep)
 
-    def on_tick(self, callback) -> EmitterTokenBase:
-        return self._emitter.listen('tick', callback)
+    def on_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
+        return self._emitter.listen('tick', callback, with_args)
 
-    def on_quarter_tick(self, callback) -> EmitterTokenBase:
-        return self._emitter.listen('quarter_tick', callback)
+    def on_quarter_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
+        return self._emitter.listen('quarter_tick', callback, with_args)
 
 def timestep_to_real_timedate(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)

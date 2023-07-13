@@ -38,7 +38,7 @@ class Villager(MapItemBase):
     def set_job(self, job: Job | None):
         self._job = job
 
-    def _vibe(self, timestep):
+    def _vibe(self):
         if self._thirst > 80:
             self._drink()
         elif self._job is None:

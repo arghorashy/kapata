@@ -18,7 +18,10 @@ class Renderer:
     def __init__(self, state: State):
         self.nothing_rendered = True
         self.state = state
-        state.clock.on_quarter_tick(self.render)
+        state.clock.on_quarter_tick(
+            self.render, 
+            True, # with_args
+        )
         state.clock.on_tick(self.clear_cache)
 
         self.canvas_cache = None
@@ -41,7 +44,7 @@ class Renderer:
             return self.build_canvas()
         return nonethrows(self.canvas_cache, 'canvas_cache should be non-None.')
 
-    def clear_cache(self, timestep):
+    def clear_cache(self):
         self.canvas_cache = None
 
     def build_canvas(self) -> MultiCanvas:

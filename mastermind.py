@@ -13,7 +13,7 @@ class Mastermind:
         
         self._planned_trees: set[Tree] = set()
 
-    def _plan(self, timestep):
+    def _plan(self):
         villagers = get_map_items_by_type(self._state, Villager)
         trees = get_map_items_by_type(self._state, Tree)
         for villager in villagers.values():

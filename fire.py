@@ -28,7 +28,7 @@ class Fire(MapItemBase):
             self._token.absorb(self._state.clock.on_tick(self.burn_wood))
         return built
     
-    def burn_wood(self, timestep):
+    def burn_wood(self):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
         self._wood -= 0.5
         if self._wood < 2 and wood > 0:
