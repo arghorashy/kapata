@@ -2,6 +2,7 @@
 from __future__ import annotations 
 from typing import TYPE_CHECKING, Mapping
 from typing import TypeVar
+from fire import Fire
 from map_item_base import MapItemBase
 
 # Needed to avoid circular dependencies due to type hints.
@@ -26,3 +27,11 @@ def get_map_items_by_type(
 def get_static_map_items(state: State) -> list[MapItemBase]:
     items = list(state.map_items.values())
     return list(filter(lambda item: item.is_static(), items))
+
+def get_fires_to_feed(state: State) -> list[Fire]:
+    fires = get_map_items_by_type(state, Fire)
+    output = []
+    for fire in list(fires.values()):
+        if fire.can_be_fed_wood():
+            output.append(fire)
+    return output

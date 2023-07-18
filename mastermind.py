@@ -1,6 +1,6 @@
 from fire import Fire
 from job_selectors import get_how_many_jobs_by_type
-from map_item_selectors import get_map_items_by_type
+from map_item_selectors import get_fires_to_feed, get_map_items_by_type
 from resource_storage import ResourceType
 from tree import Tree
 from world_state import State

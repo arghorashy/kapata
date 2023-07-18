@@ -31,11 +31,12 @@ class Fire(MapItemBase):
     def burn_wood(self):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
         self._wood -= 0.5
-        if self._wood < 2 and wood > 0:
-            self._state.storage.increment_resource(ResourceType.WOOD, - 5)
-            self._wood += 5
         if self._wood <= 0:
             self.die()
+
+    def can_be_fed_wood(self) -> int:
+        wood = self._state.storage.get_amount(ResourceType.WOOD)
+        return self._wood < 2 and wood > 0
 
     def render(self) -> CharMap:
         if self._status == FireStatus.BUILDING:

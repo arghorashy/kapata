@@ -42,17 +42,30 @@ class Villager(MapItemBase):
         if self._thirst > 80:
             self._drink()
         elif self._job is None:
-            self.random_walk()
+            self._random_walk()
         elif self._job['type'] == JobType.CUT_TREE:
             self.cut_tree()
         elif self._job['type'] == JobType.BUILD_FIRE:
             self.build_fire()
 
-    def execute_walk(self, newloc):
-        self._loc = newloc
-        self._thirst += 5 * random.uniform(0, 1)
+    def cut_tree(self):
+        if not self._walk_to_job():
+            return
+        job = self.get_job()
+        self._thirst += 3 * random.uniform(0, 1)
+        if (job['tick']()):
+            self.set_job(None)
 
-    def random_walk(self):
+    def build_fire(self):
+        if not self._walk_to_job():
+            return
+        map = self._state.map.map
+        job = self.get_job()
+        self._thirst += 3 * random.uniform(0, 1)
+        if job['tick']():
+            self.set_job(None)
+
+    def _random_walk(self):
         valid_pos = get_valid_positions(self._state)
         while True:
             loc = self._loc
@@ -60,7 +73,7 @@ class Villager(MapItemBase):
             dy = round(random.uniform(-1, 1))
             new_pos = add_coords(loc, (dx, dy))
             if new_pos in valid_pos:
-                self.execute_walk(new_pos)
+                self._walk_towards((dx, dy))
                 break
 
     def _drink(self):
@@ -73,39 +86,22 @@ class Villager(MapItemBase):
             self._thirst = 0
             return
         dir = (sign(dx), sign(dy))
-        self.walk_towards(dir)
+        self._walk_towards(dir)
 
-    def walk_towards(self, dir):
-        valid_pos = get_valid_positions(self._state)
-        newloc = add_coords(self._loc, dir)
-        if newloc in valid_pos:
-            self.execute_walk(newloc)
-
-    def walk_to_job(self):
+    def _walk_to_job(self):
         job_loc = self.get_job()['loc']
         dir = (sign(job_loc[0]-self._loc[0]), sign(job_loc[1]-self._loc[1]))
         if dir[0] == 0 and dir[1] == 0:
             return True
-        self.walk_towards(dir)
+        self._walk_towards(dir)
         return False
-
-    def cut_tree(self):
-        if not self.walk_to_job():
-            return
-        map = self._state.map.map
-        job = self.get_job()
-        self._thirst += 3 * random.uniform(0, 1)
-        if (job['tick']()):
-            self.set_job(None)
     
-    def build_fire(self):
-        if not self.walk_to_job():
-            return
-        map = self._state.map.map
-        job = self.get_job()
-        self._thirst += 3 * random.uniform(0, 1)
-        if job['tick']():
-            self.set_job(None)
+    def _walk_towards(self, dir):
+        valid_pos = get_valid_positions(self._state)
+        newloc = add_coords(self._loc, dir)
+        if newloc in valid_pos:
+            self._loc = newloc
+            self._thirst += 5 * random.uniform(0, 1)
 
     def render(self) -> CharMap:
         return [
