@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations 
 from id_generator import IDGenerator
+from job import Job
 from resource_storage import ResourceStorage
 from weather import Weather
 from world_clock import Clock
@@ -23,6 +24,7 @@ class State:
         self.map = WorldMap()
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
+        self.jobs: dict[int, Job | None] = dict() # job by villager id
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)

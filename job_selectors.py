@@ -1,9 +1,10 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from job import JobType
 from map_item_selectors import get_map_items_by_type
 
-from villager import JobType, Villager 
+from villager import Villager 
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -17,4 +18,5 @@ def get_how_many_jobs_by_type(state: State, type: JobType) -> int:
         if job is not None and job['type'] == type:
             num += 1
     return num
+
 

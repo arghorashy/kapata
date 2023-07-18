@@ -1,6 +1,7 @@
 import random
 from syslog import LOG_DEBUG
 from typing import Callable, TypedDict
+from job import Job, JobType
 from position_selectors import get_closest_water_position, get_valid_positions
 from world_types import Terrain
 from map_item_base import MapItemBase
@@ -8,44 +9,37 @@ from utils import CharMap, nonethrows, sign, add_coords, Coords
 from enum import Enum
 
 
-class JobType(Enum):
-    CUT_TREE = 1
-    BUILD_FIRE = 2
-
-
-class Job(TypedDict):
-    type: JobType
-    loc: Coords
-    tick: Callable[[], bool]
-
-
 class Villager(MapItemBase):
     def __init__(self, state, x, y):
         super().__init__(state, x, y, False)
         self._thirst = 0
         self._state.clock.on_tick(self._vibe)
-        self._job: Job | None = None
 
     def get_loc(self) -> Coords:
         return self._loc
 
     def get_nullable_job(self) -> Job | None:
-        return self._job
+        id = self.get_id()
+        jobs = self._state.jobs
+        return jobs[id] if id in jobs else None
     
     def get_job(self) -> Job:
-        return nonethrows(self._job)
+        return nonethrows(self.get_nullable_job())
 
     def set_job(self, job: Job | None):
-        self._job = job
+        id = self.get_id()
+        jobs = self._state.jobs
+        jobs[id] = job
 
     def _vibe(self):
+        job = self.get_nullable_job()
         if self._thirst > 80:
             self._drink()
-        elif self._job is None:
+        elif job is None:
             self._random_walk()
-        elif self._job['type'] == JobType.CUT_TREE:
+        elif job['type'] == JobType.CUT_TREE:
             self.cut_tree()
-        elif self._job['type'] == JobType.BUILD_FIRE:
+        elif job['type'] == JobType.BUILD_FIRE:
             self.build_fire()
 
     def cut_tree(self):
