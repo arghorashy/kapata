@@ -1,18 +1,25 @@
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from enum import Enum
-
 from colorist import ColorRGB
 from emitter_token import EmitterTokenBase
-
+from job_ledger import Job
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap
+from world_types import JobType
+
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from world_state import State
 
 class FireStatus(Enum):
     BUILDING = 1
     BURNING = 2
 
 class Fire(MapItemBase):
-    def __init__(self, state, x, y):
+    def __init__(self, state: State, x, y):
         super().__init__(state, x, y, True)
         self._status = FireStatus.BUILDING
         self._construction_progress = 0
@@ -20,16 +27,20 @@ class Fire(MapItemBase):
         self._wood = 5
         self._token = EmitterTokenBase()
 
-    def build_fire(self) -> bool:
-        self._construction_progress += 25
-        built =  self._construction_progress >= 100
-        if built:
-            self._status = FireStatus.BURNING
-            self._token.absorb(self._state.clock.on_tick(self.burn_wood))
-        return built
+        state.jobs.create_job(self.create_build_fire_job())
+
+    def create_build_fire_job(self) -> Job:
+        def tick(job: Job) -> bool:
+            self._construction_progress += 25
+            built =  self._construction_progress >= 100
+            if built:
+                self._status = FireStatus.BURNING
+                self._token.absorb(self._state.clock.on_tick(self.burn_wood))
+                return True
+            return built
+        return Job(self._state, JobType.BUILD_FIRE, self, self.get_loc(), tick)
     
     def burn_wood(self):
-        wood = self._state.storage.get_amount(ResourceType.WOOD)
         self._wood -= 0.5
         if self._wood <= 0:
             self.die()

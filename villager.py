@@ -1,13 +1,15 @@
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations 
+from typing import TYPE_CHECKING
 import random
-from syslog import LOG_DEBUG
-from typing import Callable, TypedDict
-from job import Job, JobType
 from position_selectors import get_closest_water_position, get_valid_positions
-from world_types import Terrain
 from map_item_base import MapItemBase
 from utils import CharMap, nonethrows, sign, add_coords, Coords
-from enum import Enum
+from world_types import JobType
 
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from job import Job
 
 class Villager(MapItemBase):
     def __init__(self, state, x, y):
@@ -17,11 +19,13 @@ class Villager(MapItemBase):
 
     def get_loc(self) -> Coords:
         return self._loc
+    
+    def is_idle(self) -> bool:
+        return self._state.jobs.is_idle(self)
 
     def get_nullable_job(self) -> Job | None:
-        id = self.get_id()
         jobs = self._state.jobs
-        return jobs[id] if id in jobs else None
+        return jobs.get_job_by_villager(self)
     
     def get_job(self) -> Job:
         return nonethrows(self.get_nullable_job())
@@ -29,7 +33,7 @@ class Villager(MapItemBase):
     def set_job(self, job: Job | None):
         id = self.get_id()
         jobs = self._state.jobs
-        jobs[id] = job
+        jobs.assign_job(self, job)
 
     def _vibe(self):
         job = self.get_nullable_job()
@@ -37,9 +41,9 @@ class Villager(MapItemBase):
             self._drink()
         elif job is None:
             self._random_walk()
-        elif job['type'] == JobType.CUT_TREE:
+        elif job.type == JobType.CUT_TREE:
             self.cut_tree()
-        elif job['type'] == JobType.BUILD_FIRE:
+        elif job.type == JobType.BUILD_FIRE:
             self.build_fire()
 
     def cut_tree(self):
@@ -47,16 +51,15 @@ class Villager(MapItemBase):
             return
         job = self.get_job()
         self._thirst += 3 * random.uniform(0, 1)
-        if (job['tick']()):
+        if (job.tick()):
             self.set_job(None)
 
     def build_fire(self):
         if not self._walk_to_job():
             return
-        map = self._state.map.map
         job = self.get_job()
         self._thirst += 3 * random.uniform(0, 1)
-        if job['tick']():
+        if job.tick():
             self.set_job(None)
 
     def _random_walk(self):
@@ -83,7 +86,7 @@ class Villager(MapItemBase):
         self._walk_towards(dir)
 
     def _walk_to_job(self):
-        job_loc = self.get_job()['loc']
+        job_loc = self.get_job().loc
         dir = (sign(job_loc[0]-self._loc[0]), sign(job_loc[1]-self._loc[1]))
         if dir[0] == 0 and dir[1] == 0:
             return True

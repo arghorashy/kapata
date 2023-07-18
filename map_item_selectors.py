@@ -2,12 +2,14 @@
 from __future__ import annotations 
 from typing import TYPE_CHECKING, Mapping
 from typing import TypeVar
-from fire import Fire
 from map_item_base import MapItemBase
+from villager import Villager
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from world_state import State
+    from fire import Fire
+    
 
 TMapItemBase = TypeVar('TMapItemBase', bound='MapItemBase')
 
@@ -23,6 +25,13 @@ def get_map_items_by_type(
             chosen: TMapItemBase = map_item
             output[id] = chosen
     return output
+
+def get_idle_villagers(state: State) -> list[Villager]:
+    villagers = list(get_map_items_by_type(state, Villager).values())
+    return list(filter(
+        lambda villager: villager.get_nullable_job() is None, 
+        villagers
+    ))
 
 def get_static_map_items(state: State) -> list[MapItemBase]:
     items = list(state.map_items.values())

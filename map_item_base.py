@@ -1,9 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from emitter_token import EmitterTokenBase
 from utils import CharMap, Coords
-from typing import TYPE_CHECKING
-
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -37,3 +36,7 @@ class MapItemBase:
     
     def render(self) -> CharMap:
         raise Exception('Not implemented.')
+    
+    def __repr__(self):
+        return "{}~{}".format(self.__class__.__name__, self._id)
+
