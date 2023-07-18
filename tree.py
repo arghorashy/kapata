@@ -14,12 +14,11 @@ class Tree(MapItemBase):
         self._hitpoints = 100
 
     def create_cut_tree_job(self) -> Job:
-        def tick(job) -> bool:
+        def tick() -> bool:
             self._hitpoints -= 25
             if self._hitpoints > 0:
                 return False
             self._state.storage.increment_resource(ResourceType.WOOD, 50)
-            job.completed = True
             self.die()
             return True
         return Job(self._state, JobType.CUT_TREE, self, self.get_loc(), tick)

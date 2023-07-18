@@ -23,27 +23,36 @@ class Fire(MapItemBase):
         super().__init__(state, x, y, True)
         self._status = FireStatus.BUILDING
         self._construction_progress = 0
-        self._state.storage.increment_resource(ResourceType.WOOD, -5)
-        self._wood = 5
+        self._feed_fire()
         self._token = EmitterTokenBase()
 
         state.jobs.create_job(self.create_build_fire_job())
 
     def create_build_fire_job(self) -> Job:
-        def tick(job: Job) -> bool:
+        def tick() -> bool:
             self._construction_progress += 25
             built =  self._construction_progress >= 100
             if built:
                 self._status = FireStatus.BURNING
-                self._token.absorb(self._state.clock.on_tick(self.burn_wood))
+                self._token.absorb(self._state.clock.on_tick(self._burn_wood))
                 return True
             return built
         return Job(self._state, JobType.BUILD_FIRE, self, self.get_loc(), tick)
     
-    def burn_wood(self):
-        self._wood -= 0.5
+    def create_feed_fire_job(self) -> Job:
+        def tick() -> bool:
+            self._feed_fire()
+            return True
+        return Job(self._state, JobType.BUILD_FIRE, self, self.get_loc(), tick)
+    
+    def _burn_wood(self):
+        self._wood -= 0.1
         if self._wood <= 0:
             self.die()
+
+    def _feed_fire(self):
+        self._state.storage.increment_resource(ResourceType.WOOD, -5)
+        self._wood = 5  
 
     def can_be_fed_wood(self) -> int:
         wood = self._state.storage.get_amount(ResourceType.WOOD)

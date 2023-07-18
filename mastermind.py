@@ -20,8 +20,10 @@ class Mastermind:
     # Job Planning Logic
     ###################################
     def _plan_jobs(self):
-        self._maybe_add_fire()
         self._maybe_add_cut_wood_jobs()
+        self._maybe_add_fire()
+        self._maybe_feed_fire()
+        
 
     def _maybe_add_cut_wood_jobs(self):
         state = self._state
@@ -50,6 +52,14 @@ class Mastermind:
         fires = get_map_items_by_type(self._state, Fire)
         if wood > 5 and len(fires) == 0:
             Fire(self._state, 15, 15)
+
+    def _maybe_feed_fire(self):
+        state = self._state
+        fires = get_map_items_by_type(self._state, Fire).values()
+        for fire in fires:
+            if fire.can_be_fed_wood():
+                state.jobs.create_job(fire.create_feed_fire_job())
+
 
     ###################################
     # Job Assignment Logic

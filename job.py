@@ -13,13 +13,13 @@ if TYPE_CHECKING:
     from world_state import State
 
 class JobTick:
-    def __init__(self, state: State, job: 'Job', tick: Callable[['Job'], bool]):
+    def __init__(self, state: State, job: 'Job', tick: Callable[[], bool]):
         self._job = job
         self._tick = tick
         self._state = state
     
     def __call__(self):
-        if not self._tick(self._job):
+        if not self._tick():
             return
         self._state.jobs.delete_job(self._job)
 
@@ -30,7 +30,7 @@ class Job:
             type: JobType, 
             target_item: MapItemBase,
             loc: Coords, 
-            tick: Callable[['Job'], bool] | JobTick, 
+            tick: Callable[[], bool] | JobTick, 
         ):
         self.state = state
         self.type = type
