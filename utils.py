@@ -1,5 +1,5 @@
 from typing import TypeAlias, TypeVar
-
+from math import dist as math_dist
 
 Coords: TypeAlias = tuple[int, int]
 CharMap: TypeAlias = list[list[str]]
@@ -18,3 +18,15 @@ def nonethrows(v: TType | None, msg = None) -> TType:
         message = msg if msg is not None else 'Unexpected none.'
         raise TypeError(message)
     return v
+
+def get_closest(src: Coords, dests: list[Coords]) -> Coords:
+    closest = None
+    distance = float('inf')
+    for dest in dests:
+        dist = math_dist(src, dest)
+        if dist < distance:
+            distance = dist
+            closest = dest
+    if closest == None:
+        raise Exception()
+    return closest

@@ -1,9 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
-from __future__ import annotations 
+from __future__ import annotations
 from typing import TYPE_CHECKING
 from world_types import Terrain
-from utils import Coords
-import math
+from utils import Coords, get_closest
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -29,13 +28,4 @@ def get_water_positions(state: State):
 
 def get_closest_water_position(state: State, loc: Coords):
     all_water_pos = get_water_positions(state)
-    closest = None
-    distance = float('inf')
-    for water_pos in all_water_pos:
-        dist = math.dist(loc, water_pos)
-        if dist < distance:
-            distance = dist
-            closest = water_pos
-    if closest == None:
-        raise Exception()
-    return closest
+    return get_closest(loc, list(all_water_pos))
