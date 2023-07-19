@@ -1,5 +1,5 @@
 # Needed to avoid circular dependencies due to type hints.
-from __future__ import annotations 
+from __future__ import annotations
 from typing import TYPE_CHECKING
 import random
 from position_selectors import get_closest_water_position, get_valid_positions
@@ -11,6 +11,7 @@ from world_types import JobType
 if TYPE_CHECKING:
     from job import Job
 
+
 class Villager(MapItemBase):
     def __init__(self, state, x, y):
         super().__init__(state, x, y, False)
@@ -19,14 +20,14 @@ class Villager(MapItemBase):
 
     def get_loc(self) -> Coords:
         return self._loc
-    
+
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
 
     def get_nullable_job(self) -> Job | None:
         jobs = self._state.jobs
         return jobs.get_job_by_villager(self)
-    
+
     def get_job(self) -> Job:
         return nonethrows(self.get_nullable_job())
 
@@ -86,13 +87,13 @@ class Villager(MapItemBase):
         self._walk_towards(dir)
 
     def _walk_to_job(self):
-        job_loc = self.get_job().loc
+        job_loc = self.get_job().target_item.get_loc()
         dir = (sign(job_loc[0]-self._loc[0]), sign(job_loc[1]-self._loc[1]))
         if dir[0] == 0 and dir[1] == 0:
             return True
         self._walk_towards(dir)
         return False
-    
+
     def _walk_towards(self, dir):
         valid_pos = get_valid_positions(self._state)
         newloc = add_coords(self._loc, dir)

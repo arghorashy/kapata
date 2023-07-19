@@ -29,17 +29,17 @@ class Job:
             state: State,
             type: JobType, 
             target_item: MapItemBase,
-            loc: Coords, 
             tick: Callable[[], bool] | JobTick, 
+            villager: Villager | None = None,
         ):
         self.state = state
         self.type = type
         self.target_item = target_item
-        self.loc = loc
         if isinstance(tick, JobTick):
             self.tick = tick
         else:
             self.tick = JobTick(state, self, tick)
+        self.villager: Villager | None = villager            
 
     def _repr(self): 
         return "{}~{}".format(self.type, str(self.target_item.get_id()))
@@ -52,11 +52,3 @@ class Job:
     
     def __eq__(self, other):
         return hash(self) == hash(other)
-
-    def set_completed(self):
-        self.completed = True
-
-class JobWithMetadata(Job):
-    def __init__(self, job: Job, villager: Villager | None):
-        super().__init__(job.state, job.type, job.target_item, job.loc, job.tick)  
-        self.villager: Villager | None = villager

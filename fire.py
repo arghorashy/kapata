@@ -37,13 +37,13 @@ class Fire(MapItemBase):
                 self._token.absorb(self._state.clock.on_tick(self._burn_wood))
                 return True
             return built
-        return Job(self._state, JobType.BUILD_FIRE, self, self.get_loc(), tick)
+        return Job(self._state, JobType.BUILD_FIRE, self, tick)
     
     def create_feed_fire_job(self) -> Job:
         def tick() -> bool:
             self._feed_fire()
             return True
-        return Job(self._state, JobType.BUILD_FIRE, self, self.get_loc(), tick)
+        return Job(self._state, JobType.BUILD_FIRE, self, tick)
     
     def _burn_wood(self):
         self._wood -= 0.1

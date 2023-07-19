@@ -21,7 +21,7 @@ class Tree(MapItemBase):
             self._state.storage.increment_resource(ResourceType.WOOD, 50)
             self.die()
             return True
-        return Job(self._state, JobType.CUT_TREE, self, self.get_loc(), tick)
+        return Job(self._state, JobType.CUT_TREE, self, tick)
 
     def render(self) -> CharMap:
         T = coloured_char
