@@ -1,7 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations 
 from id_generator import IDGenerator
-from job_ledger import Job, JobLedger
+from job import JobBase
+from job_ledger import build_job_ledger_apis
 from resource_storage import ResourceStorage
 from weather import Weather
 from world_clock import Clock
@@ -16,7 +17,6 @@ if TYPE_CHECKING:
 
 
 class State:
-
     def __init__(self):
         self.clock = Clock()
         self.weather = Weather(self.clock)
@@ -24,7 +24,11 @@ class State:
         self.map = WorldMap()
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
-        self.jobs = JobLedger(self)
+
+        job_leadger_restricted_api, job_ledger_api = build_job_ledger_apis()
+        JobBase.set_job_ledger_api(job_ledger_api)
+        self.jobs = job_leadger_restricted_api
+
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)

@@ -13,6 +13,19 @@ def sign(num):
 def add_coords(coords1: Coords, coords2: Coords) -> Coords:
     return (coords1[0] + coords2[0], coords1[1] + coords2[1])
 
+def are_coords_equal(coords1: Coords, coords2: Coords) -> bool:
+    return coords1[0] == coords2[0] and coords1[1] == coords2[1]
+
+def are_coords_adjacent(coords1: Coords, coords2: Coords) -> bool:
+    dx = abs(coords1[0] - coords2[0])
+    dy = abs(coords1[1] - coords2[1])
+    return dx <= 1 and dy <= 1
+
+def get_direction(src: Coords, dest: Coords) -> Coords:
+    dx = sign(dest[0] - src[0])
+    dy = sign(dest[1] - src[1])
+    return (dx, dy)
+
 def nonethrows(v: TType | None, msg = None) -> TType:
     if v is None:
         message = msg if msg is not None else 'Unexpected none.'

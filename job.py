@@ -1,49 +1,55 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from types import MethodType
-from typing import Callable
+from job_ledger import JobLedgerAPI
 from map_item_base import MapItemBase
-from utils import Coords
+from utils import nonethrows
 from villager import Villager
-from world_types import JobType
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from world_state import State
 
-class JobTick:
-    def __init__(self, state: State, job: 'Job', tick: Callable[[], bool]):
-        self._job = job
-        self._tick = tick
-        self._state = state
-    
-    def __call__(self):
-        if not self._tick():
-            return
-        self._state.jobs.delete_job(self._job)
 
-class Job:
+class JobBase:
+    job_ledger_api: JobLedgerAPI | None = None
+
+    @classmethod
+    def set_job_ledger_api(cls, api: JobLedgerAPI):
+        cls.job_ledger_api = api
+
+    @classmethod
+    def get_job_ledger_api(cls) -> JobLedgerAPI:
+        return nonethrows(
+            cls.job_ledger_api,
+            'set_job_ledger_api was not called on JobBase.'
+        )
+
     def __init__(
             self, 
             state: State,
-            type: JobType, 
-            target_item: MapItemBase,
-            tick: Callable[[], bool] | JobTick, 
-            villager: Villager | None = None,
+            target_item: MapItemBase | None = None,
         ):
-        self.state = state
-        self.type = type
-        self.target_item = target_item
-        if isinstance(tick, JobTick):
-            self.tick = tick
-        else:
-            self.tick = JobTick(state, self, tick)
-        self.villager: Villager | None = villager            
+        self._state = state
+        self._target_item: MapItemBase | None = target_item
+        self._villager: Villager | None = None
 
-    def _repr(self): 
-        return "{}~{}".format(self.type, str(self.target_item.get_id()))
+    def assign(self, villager: Villager):
+        JobBase.get_job_ledger_api().assign_job(villager, self)
+        self.update_job_for_assignment(villager)
+
+    def update_job_for_assignment(self, villager: Villager):
+        self._villager = villager
+
+    def update_job_for_unassignment(self):
+        self._villager = None
+
+    def get_target_item(self) -> MapItemBase | None:
+        return self._target_item
     
+    def tick(self):
+        raise Exception('tick() not implemented.')
+
     def __repr__(self):
         return self._repr()
 
@@ -52,3 +58,10 @@ class Job:
     
     def __eq__(self, other):
         return hash(self) == hash(other)
+
+    def _repr(self): 
+        villager = self._villager
+        villager = villager if villager is not None else 'Not Assigned'
+        target  = self._target_item
+        target = target if target is not None else "No Target"
+        return "{}~{}~{}".format(self.__class__.__name__, target, villager)
