@@ -38,6 +38,10 @@ class JobBase:
         JobBase.get_job_ledger_api().assign_job(villager, self)
         self.update_job_for_assignment(villager)
 
+    def unassign(self, villager: Villager):
+        JobBase.get_job_ledger_api().unassign_job_by_villager(villager)
+        self.update_job_for_assignment(villager)
+
     def update_job_for_assignment(self, villager: Villager):
         self._villager = villager
 

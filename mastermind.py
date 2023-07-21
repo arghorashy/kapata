@@ -1,9 +1,10 @@
 from build_fire_job import BuildFireJob
+from cook_meal_job import CookMealJob
 from cut_tree_job import CutTreeJob
 from feed_fire_job import FeedFireJob
 from fire import Fire
 from fishing_job import FishingJob
-from map_item_selectors import get_fires_to_feed, get_idle_villagers, get_map_items_by_type
+from map_item_selectors import get_idle_villagers, get_map_items_by_type
 from resource_storage import ResourceType
 from villager import Villager
 from world_state import State
@@ -25,6 +26,7 @@ class Mastermind:
         self._maybe_add_fire()
         self._maybe_feed_fire()
         self._maybe_fish()
+        self._maybe_cook_simple_meal()
         
     def _maybe_add_cut_wood_jobs(self):
         state = self._state
@@ -56,15 +58,28 @@ class Mastermind:
     def _maybe_fish(self):
         state = self._state
         jobs = state.jobs
-        food = self._state.storage.get_amount(ResourceType.FOOD)
+        fish = self._state.storage.get_amount(ResourceType.FISH)
         villagers = get_map_items_by_type(state, Villager)
-        shortfall = 5 * len(villagers) - food
+        shortfall = 2 * len(villagers) - fish
         if shortfall > 0:
             fishing_jobs = list(filter(lambda job: isinstance(job, FishingJob), jobs.get_jobs()))
-            target_jobs = round(0.5 * shortfall / len(villagers))
+            target_jobs = max(1, round(0.5 * shortfall / len(villagers)))
             jobs_to_add = target_jobs - len(fishing_jobs)
             for ii in range(0, jobs_to_add):
                 state.jobs.add_job(FishingJob(state))
+
+    def _maybe_cook_simple_meal(self):
+        state = self._state
+        jobs = state.jobs
+        meals = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL)
+        villagers = get_map_items_by_type(state, Villager)
+        shortfall = 2 * len(villagers) - meals
+        if shortfall > 0:
+            cooking_jobs = list(filter(lambda job: isinstance(job, CookMealJob), jobs.get_jobs()))
+            target_jobs = max(1, round(shortfall / len(villagers)))
+            jobs_to_add = target_jobs - len(cooking_jobs)
+            for ii in range(0, jobs_to_add):
+                state.jobs.add_job(CookMealJob(state))
 
 
     ###################################

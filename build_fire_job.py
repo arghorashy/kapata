@@ -11,7 +11,6 @@ class BuildFireJob(JobBase):
         villager.walk_towards(fire.get_loc())
         if not are_coords_equal(villager.get_loc(), fire.get_loc()):
             return
-        villager.thirst -= 3
         fire.build()
         if not fire.get_status() == FireStatus.BUILDING:
             BuildFireJob.get_job_ledger_api().remove_job(self)

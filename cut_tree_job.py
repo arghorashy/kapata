@@ -30,7 +30,6 @@ class CutTreeJob(JobBase):
         villager.walk_towards(tree.get_loc())
         if not are_coords_equal(villager.get_loc(), tree.get_loc()):
             return
-        villager.thirst -= 3
         tree.cut()
         if tree.get_status() == TreeStatus.NON_EXISTENT:
             CutTreeJob.get_job_ledger_api().remove_job(self)

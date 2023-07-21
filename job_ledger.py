@@ -62,7 +62,7 @@ class _JobLedgerAPI(_JobLedgerRestrictedAPI):
         if (job == current_job):
             return
         # Make sure the villager we are assigning to doesn't have a job
-        self._unassign_job_by_villager(villager)
+        self.unassign_job_by_villager(villager)
         if job is not None:
             # Make sure the job we are assigning isn't assigned to anyone
             self._unassign_job(job)
@@ -71,17 +71,17 @@ class _JobLedgerAPI(_JobLedgerRestrictedAPI):
                 self._job_ledger.unassigned_jobs.remove(job)
             self._assign_job(villager, job)
 
-    def remove_job(self, job: JobBase):
-        if job in self._job_ledger.unassigned_jobs:
-            self._job_ledger.unassigned_jobs.remove(job)
-        self._remove_job_from_assigned_tasks(job)
-
-    def _unassign_job_by_villager(self, villager):
+    def unassign_job_by_villager(self, villager):
         id = villager.get_id()
         assigned_jobs = self._job_ledger.assigned_jobs
         if id in assigned_jobs and assigned_jobs is not None:
             job = assigned_jobs[id]
             self._unassign_job(nonethrows(job))
+
+    def remove_job(self, job: JobBase):
+        if job in self._job_ledger.unassigned_jobs:
+            self._job_ledger.unassigned_jobs.remove(job)
+        self._remove_job_from_assigned_tasks(job)
 
     def _assign_job(self, villager: Villager, job: JobBase):
         id = villager.get_id()

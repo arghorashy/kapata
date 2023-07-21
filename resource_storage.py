@@ -4,12 +4,14 @@ from typing import Mapping, TypeAlias, TypedDict
 
 class ResourceType(Enum):
     WOOD = 1
-    FOOD = 2
+    FISH = 2
+    SIMPLE_MEAL = 3
 
 
 ResourceNames: Mapping[ResourceType, str] = {
     ResourceType.WOOD: 'wood',
-    ResourceType.FOOD: 'food',
+    ResourceType.FISH: 'fish',
+    ResourceType.SIMPLE_MEAL: 'simple_meal',
 }
 
 class ResourceInfo(TypedDict):
@@ -33,6 +35,10 @@ class ResourceStorage:
         if type not in self._amounts:
             return 0
         return self._amounts[type]
+    
+    def take_from(self, other: 'ResourceStorage', type: ResourceType, amount: int):
+        other.increment_resource(type, -amount)
+        self.increment_resource(type, amount)
 
     def get_resource_info(self) -> list[ResourceInfo]:
         output = []
