@@ -4,10 +4,12 @@ from typing import Mapping, TypeAlias, TypedDict
 
 class ResourceType(Enum):
     WOOD = 1
+    FOOD = 2
 
 
 ResourceNames: Mapping[ResourceType, str] = {
-    ResourceType.WOOD: 'wood'
+    ResourceType.WOOD: 'wood',
+    ResourceType.FOOD: 'food',
 }
 
 class ResourceInfo(TypedDict):

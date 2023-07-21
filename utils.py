@@ -1,5 +1,6 @@
 from typing import TypeAlias, TypeVar
 from math import dist as math_dist
+from random import uniform as random_uniform
 
 Coords: TypeAlias = tuple[int, int]
 CharMap: TypeAlias = list[list[str]]
@@ -43,3 +44,7 @@ def get_closest(src: Coords, dests: list[Coords]) -> Coords:
     if closest == None:
         raise Exception()
     return closest
+
+def calc_success_by_percentage(chance_of_success: float) -> bool:
+    roll = random_uniform(0,1)
+    return roll < chance_of_success

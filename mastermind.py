@@ -2,8 +2,10 @@ from build_fire_job import BuildFireJob
 from cut_tree_job import CutTreeJob
 from feed_fire_job import FeedFireJob
 from fire import Fire
+from fishing_job import FishingJob
 from map_item_selectors import get_fires_to_feed, get_idle_villagers, get_map_items_by_type
 from resource_storage import ResourceType
+from villager import Villager
 from world_state import State
 
 class Mastermind:
@@ -22,6 +24,7 @@ class Mastermind:
         self._maybe_add_cut_wood_jobs()
         self._maybe_add_fire()
         self._maybe_feed_fire()
+        self._maybe_fish()
         
     def _maybe_add_cut_wood_jobs(self):
         state = self._state
@@ -49,6 +52,19 @@ class Mastermind:
         for fire in fires:
             if fire.can_be_fed_wood():
                 state.jobs.add_job(FeedFireJob(self._state, fire))
+
+    def _maybe_fish(self):
+        state = self._state
+        jobs = state.jobs
+        food = self._state.storage.get_amount(ResourceType.FOOD)
+        villagers = get_map_items_by_type(state, Villager)
+        shortfall = 5 * len(villagers) - food
+        if shortfall > 0:
+            fishing_jobs = list(filter(lambda job: isinstance(job, FishingJob), jobs.get_jobs()))
+            target_jobs = round(0.5 * shortfall / len(villagers))
+            jobs_to_add = target_jobs - len(fishing_jobs)
+            for ii in range(0, jobs_to_add):
+                state.jobs.add_job(FishingJob(state))
 
 
     ###################################

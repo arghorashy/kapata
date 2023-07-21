@@ -1,13 +1,6 @@
-# Needed to avoid circular dependencies due to type hints.
-from __future__ import annotations
-from typing import TYPE_CHECKING
 from fire import Fire, FireStatus
 from job import JobBase
 from utils import are_coords_equal, nonethrows
-
-# Needed to avoid circular dependencies due to type hints.
-if TYPE_CHECKING:
-    from world_state import State
 
 
 class BuildFireJob(JobBase):
