@@ -1,4 +1,5 @@
 import copy
+from multi_canvas_box import MultiCanvasBox
 from utils import CharMap, Coords
 
 
@@ -30,7 +31,7 @@ class MultiCanvas:
         for ii in canvas_ids:
             self._canvases[ii][y][x] = char
 
-    def render_box(self, x, y, width, height, canvas_ids=[0]):
+    def render_box(self, x, y, width, height, canvas_ids=[0], render_border=True, add_padding=True):
         if (width < 2 or height < 2):
             raise Exception()
         horz_border = set([y, y + height - 1])
@@ -39,14 +40,29 @@ class MultiCanvas:
             for jj in range(x, x + width):
                 for kk in range(y, y + height):
                     coord = (jj, kk)
-                    if kk in horz_border and jj in vert_border:
-                        self.set_cell(coord, '+', [ii])
-                    elif kk in horz_border:
-                        self.set_cell(coord, '-', [ii])
-                    elif jj in vert_border:
-                        self.set_cell(coord, '|', [ii])
-                    else:
+                    if render_border:
+                        if kk in horz_border and jj in vert_border:
+                            self.set_cell(coord, '+', [ii])
+                        elif kk in horz_border:
+                            self.set_cell(coord, '-', [ii])
+                        elif jj in vert_border:
+                            self.set_cell(coord, '|', [ii])
+                    if kk not in horz_border and jj not in vert_border:
                         self.set_cell(coord, ' ', [ii])
+
+        offsets = 0
+        if render_border:
+            offsets += 1
+        if add_padding:
+            offsets += 1
+            
+        return MultiCanvasBox(
+            self, 
+            x + offsets,
+            y + offsets,
+            x + width - offsets, 
+            y + height - offsets,
+        )
 
     def render_char_map(self, loc: Coords, char_map: CharMap, canvas_ids=[0]): 
         x0, y0 = loc

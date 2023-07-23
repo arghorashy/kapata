@@ -121,7 +121,7 @@ class Renderer:
     def render_right_panel(self):
         map = self.state.map
         canvas = self.get_canvas()
-        canvas.render_box(
+        box = canvas.render_box(
             map.get_width(),
             0,
             RIGHT_PANEL_WIDTH_OUTSIDE,
@@ -131,8 +131,8 @@ class Renderer:
 
         resource_infos = self.state.storage.get_resource_info()
         for ii, ri in enumerate(resource_infos):
-            canvas.render_string(
-                (map.get_width() + 2, 1 + ii),
+            box.render_string(
+                (0, ii),
                 ri['list_entry'],
                 [0,1]
             )
