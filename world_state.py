@@ -4,6 +4,7 @@ from id_generator import IDGenerator
 from job import JobBase
 from job_ledger import build_job_ledger_apis
 from resource_storage import ResourceStorage
+from user_input_handler import UserInputHandler
 from weather import Weather
 from world_clock import Clock
 from world_map import WorldMap
@@ -18,12 +19,15 @@ if TYPE_CHECKING:
 
 class State:
     def __init__(self):
-        self.clock = Clock()
+        self.clock = Clock(self)
         self.weather = Weather(self.clock)
         self.ids = IDGenerator()
         self.map = WorldMap()
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
+        
+        self.user_input = UserInputHandler()
+        self.user_input.start()
 
         job_leadger_restricted_api, job_ledger_api = build_job_ledger_apis()
         JobBase.set_job_ledger_api(job_ledger_api)

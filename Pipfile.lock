@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "4f8317e96fcb6a2ae669d2504b35e4139812511be8f149c1bdd892a9164aa2c5"
+            "sha256": "1054157f01f484b6f09991791deeb94d188a35d9edfd161f78aeaa7aea0e5df1"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -23,13 +23,6 @@
             ],
             "index": "pypi",
             "version": "==1.6.0"
-        },
-        "pyeventemitter": {
-            "hashes": [
-                "sha256:4a7639ab46d0c14c3f35e020bcbd55a71faeee32295a9fb4e06865e904695d2d"
-            ],
-            "index": "pypi",
-            "version": "==1.0.5"
         }
     },
     "develop": {}

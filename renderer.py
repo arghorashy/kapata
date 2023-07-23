@@ -1,4 +1,5 @@
 import sys
+from cursor_mgr import CursorMgr
 from map_item_selectors import get_map_items_by_type, get_static_map_items
 from utils import nonethrows
 from world_state import State
@@ -18,38 +19,61 @@ class Renderer:
     def __init__(self, state: State):
         self.nothing_rendered = True
         self.state = state
+        state.clock.on_rerender_for_user_input(
+            self.render_with_updates, 
+        )
         state.clock.on_quarter_tick(
             self.render, 
             True, # with_args
         )
-        state.clock.on_tick(self.clear_cache)
+        state.clock.on_tick(self.prepare_for_new_state)
 
-        self.canvas_cache = None
+        map = self.state.map
+        self._prev_canvas = MultiCanvas(
+            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
+            map.get_height(),
+            2,  # number of canvases
+        )
+        self._next_canvas = None
+
+        self._cursor = CursorMgr()
+        self._cursor.print_lns(len(map.map) + 1)
+
+        self._last_rendered = self._prev_canvas.get_canvas(0)
+
+    def render_with_updates(self, timestep):
+        self.prepare_for_new_state()
+        self.render(timestep)
 
     def render(self, timestep):
-        map = self.state.map.map
         canvas = self.get_canvas()
-        if not self.nothing_rendered:
-            # Add 1 to account for the fact that an extra line gets printed.
-            delete_lines(len(map) + 1)
-        else:
-            self.nothing_rendered = False
-        if timestep % 0.5 == 0:
-            print(canvas.to_string(0))
-        else:
-            print(canvas.to_string(1))
+        last_rendered = self._last_rendered
+        canvas_to_render = canvas.get_canvas(0) if timestep % 0.5 < 0.25 else canvas.get_canvas(1)
+
+        for jj in range(0, len(canvas_to_render)):
+            render_row = canvas_to_render[jj]
+            for ii in range(0, len(render_row)):
+                render_char = render_row[ii]
+                reference_char = last_rendered[jj][ii]
+                if render_char == reference_char:
+                    continue
+                self._cursor.print_at(ii + 1, jj + 1, render_char)
+        self._cursor.flush()
+        self._last_rendered = canvas_to_render
 
     def get_canvas(self) -> MultiCanvas:
-        if self.canvas_cache is None:
+        if self._next_canvas is None:
             return self.build_canvas()
-        return nonethrows(self.canvas_cache, 'canvas_cache should be non-None.')
+        return nonethrows(self._next_canvas, 'canvas_cache should be non-None.')
 
-    def clear_cache(self):
-        self.canvas_cache = None
+    def prepare_for_new_state(self):
+        if self._next_canvas is not None:
+            self._prev_canvas = self._next_canvas.duplicate()
+            self._next_canvas = None
 
     def build_canvas(self) -> MultiCanvas:
         map = self.state.map
-        self.canvas_cache = MultiCanvas(
+        self._next_canvas = MultiCanvas(
             map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
             map.get_height(),
             2,  # number of canvases
@@ -58,7 +82,7 @@ class Renderer:
         self.render_static_items()
         self.render_villager_overlay()
         self.render_right_panel()
-        return self.canvas_cache
+        return self._next_canvas
 
     def render_background(self):
         map = self.state.map
@@ -114,6 +138,7 @@ class Renderer:
             )
 
 
+
 def get_colour(terrain):
     if terrain == Terrain.GRASS:
         return grass
@@ -127,16 +152,3 @@ def get_char(terrain):
         return '~'
     elif terrain == Terrain.WATER:
         return '~'
-
-
-def delete_lines(n):
-    for i in range(0, n):
-        delete_last_line()
-
-
-def delete_last_line():
-    "Deletes the last line in the STDOUT"
-    # cursor up one line
-    sys.stdout.write('\x1b[1A')
-    # delete last line
-    sys.stdout.write('\x1b[2K')

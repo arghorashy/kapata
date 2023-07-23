@@ -1,5 +1,15 @@
-from emitter_token import EmitterTokenBase, EventEmitterToken
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from emitter_token import EmitterTokenBase
 from event_emitter import EventEmitter
+import time
+import queue
+from custom_logging import debug_log
+
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from world_state import State
 
 MINS_IN_HOURS = 60
 HOURS_IN_DAYS = 24
@@ -11,9 +21,26 @@ MINS_IN_MONTH = MINS_IN_DAYS * DAYS_IN_MONTH
 MINS_IN_YEAR = MINS_IN_MONTH * MONTHS_IN_YEAR
 
 class Clock:
-    def __init__(self):
+    def __init__(self, state: State):
+        self._state = state
         self._timestep = 0
         self._emitter = EventEmitter()
+
+    def get_current_time_ms(self) -> int:
+        return round(time.time() * 1000.0)
+
+    def run_clock(self, tick_duration_ms: int):
+        quarter_tick_duration = tick_duration_ms / 4
+        while True:
+            start_time = self.get_current_time_ms()
+            time_passed = self.get_current_time_ms() - start_time 
+            # Handle user input while waiting for the next quarter tick
+            while time_passed < quarter_tick_duration:
+                time_left = quarter_tick_duration - time_passed
+                if self._state.user_input.wait_for_user_input(round(time_left)):
+                    self._emitter.emit('rerender_for_user_input', timestep=self._timestep)
+                time_passed = self.get_current_time_ms() - start_time
+            self.quarter_tick()
 
     def get_real_timedate(self):
         return timestep_to_real_timedate(self._timestep)
@@ -29,6 +56,9 @@ class Clock:
 
     def on_quarter_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('quarter_tick', callback, with_args)
+    
+    def on_rerender_for_user_input(self, callback) -> EmitterTokenBase:
+        return self._emitter.listen('rerender_for_user_input', callback, True, True)
 
 def timestep_to_real_timedate(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)

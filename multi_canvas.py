@@ -1,5 +1,4 @@
 import copy
-
 from utils import CharMap, Coords
 
 
@@ -10,13 +9,21 @@ class MultiCanvas:
         self._width = width
         self._height = height
         self._canvases: list[CharMap] = []
-        for ii in range(0, no_canvases):
+        for _ in range(0, no_canvases):
             canvas = []
             for jj in range(0, height):
                 canvas.append([])
-                for kk in range(0, width):
+                for _ in range(0, width):
                     canvas[jj].append(' ')
             self._canvases.append(canvas)
+            
+    def duplicate(self) -> 'MultiCanvas':
+        new_mc = MultiCanvas(self._width, self._height, len(self._canvases))
+        new_mc._canvases = copy.deepcopy(self._canvases)
+        return new_mc
+    
+    def get_canvas(self, canvas_id: int) -> CharMap:
+        return self._canvases[canvas_id]
 
     def set_cell(self, coords: Coords, char, canvas_ids=[0]):
         x, y = coords
@@ -62,11 +69,12 @@ class MultiCanvas:
                 if x > self._width:
                     raise Exception()
                 canvas[y0][x] = char
-                
+
+    # We can likely get rid of this
     def to_string(self, canvas_id):
         content = ''
         for ii, row in enumerate(self._canvases[canvas_id]):
-            for jj, col in enumerate(row):
+            for jj, _ in enumerate(row):
                 content += row[jj]
             content += '\n'
         return content
