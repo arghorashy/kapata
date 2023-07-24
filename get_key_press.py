@@ -21,7 +21,11 @@ def get_key_press():
     try:
         while True:
             b = os.read(sys.stdin.fileno(), 3).decode()
-            if len(b) == 3:
+            if b == '\n':
+                return 'return'
+            if b == '\x7f':
+                return 'backspace'
+            elif len(b) == 3:
                 k = ord(b[2])
             else:
                 return b

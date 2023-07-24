@@ -55,7 +55,7 @@ class MultiCanvas:
             offsets += 1
         if add_padding:
             offsets += 1
-            
+
         return MultiCanvasBox(
             self, 
             x + offsets,
@@ -77,6 +77,7 @@ class MultiCanvas:
     def render_string(self, loc: Coords, string: str, canvas_ids=[0]):
         x0, y0 = loc
         if y0 < 0 or y0 >= self._height or x0 < 0:
+            print(y0, self._height, x0)
             raise Exception()
         for canvas_id in canvas_ids:
             canvas = self._canvases[canvas_id]

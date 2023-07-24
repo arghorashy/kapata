@@ -27,15 +27,11 @@ class Renderer:
             True, # with_args
         )
         state.clock.on_tick(self.prepare_for_new_state)
-
-        map = self.state.map
-        self._prev_canvas = MultiCanvas(
-            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
-            map.get_height(),
-            2,  # number of canvases
-        )
+        
+        self._prev_canvas = self.build_empty_canvas()
         self._next_canvas = None
 
+        map = self.state.map
         self._cursor = CursorMgr()
         self._cursor.print_lns(len(map.map) + 1)
 
@@ -71,17 +67,21 @@ class Renderer:
             self._prev_canvas = self._next_canvas.duplicate()
             self._next_canvas = None
 
-    def build_canvas(self) -> MultiCanvas:
+    def build_empty_canvas(self) -> MultiCanvas:
         map = self.state.map
-        self._next_canvas = MultiCanvas(
+        return MultiCanvas(
             map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
-            map.get_height(),
+            map.get_height() + 1, # Add one row at the bottom for user input
             2,  # number of canvases
         )
+
+    def build_canvas(self) -> MultiCanvas:
+        self._next_canvas = self.build_empty_canvas()
         self.render_background()
         self.render_static_items()
         self.render_villager_overlay()
         self.render_right_panel()
+        self.render_cmd_line()
         return self._next_canvas
 
     def render_background(self):
@@ -120,6 +120,8 @@ class Renderer:
 
     def render_right_panel(self):
         map = self.state.map
+        user_input = self.state.user_input.current_input
+
         canvas = self.get_canvas()
         box = canvas.render_box(
             map.get_width(),
@@ -129,14 +131,33 @@ class Renderer:
             [0, 1],
         )
 
+        box.render_string(
+            (0, -1),
+            'RESOURCES',
+            [0,1]
+        )
+
         resource_infos = self.state.storage.get_resource_info()
         for ii, ri in enumerate(resource_infos):
             box.render_string(
-                (0, ii),
+                (2, ii),
                 ri['list_entry'],
                 [0,1]
             )
 
+    def render_cmd_line(self): 
+        canvas = nonethrows(self._next_canvas)
+        user_input = self.state.user_input.current_input
+
+        map = self.state.map
+        y = map.get_height()
+        
+        text = '> ' + user_input
+        canvas.render_string(
+            (0, y),
+            text,
+            [0,1]
+        )
 
 
 def get_colour(terrain):

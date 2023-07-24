@@ -21,7 +21,10 @@ class CutTreeJob(JobBase):
         if self._target_item != None:
             return
         trees = get_trees_without_cut_jobs(self._state)
-        self._target_item = trees.pop()
+        if len(trees) > 0:
+            self._target_item = trees.pop()
+        else:
+            CutTreeJob.get_job_ledger_api().remove_job(self)
 
     def tick(self):
         villager = nonethrows(self._villager)

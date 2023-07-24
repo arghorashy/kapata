@@ -34,6 +34,9 @@ class Fire(MapItemBase):
         if self._construction_progress < 100:
             return
         self._status = FireStatus.BURNING
+        self._token.absorb(
+            self._state.clock.on_tick(self._burn_wood),
+        )
 
     def feed_fire(self):
         self._state.storage.increment_resource(ResourceType.WOOD, -5)

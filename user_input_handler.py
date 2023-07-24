@@ -3,6 +3,7 @@ import queue
 from custom_logging import debug_log
 import os
 from get_key_press import SpecialKeyNames, get_key_press
+from custom_logging import debug_log
 
 WORK_TOKEN = object()
 
@@ -48,8 +49,12 @@ class UserInputHandler(threading.Thread):
                 while True:
                     k = get_key_press()
                     if k not in SpecialKeyNames:
+                        debug_log(k)
                         self.current_input += k
-                        self._unhandled_ip_signal.set_signal()
+                    elif k == 'backspace':
+                        self.current_input = self.current_input[:-1]
+                    self._unhandled_ip_signal.set_signal()
+
             except (KeyboardInterrupt, SystemExit):
                 os.system('stty sane')
                     
