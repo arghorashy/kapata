@@ -1,18 +1,15 @@
-import sys
+from app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
 from map_item_selectors import get_map_items_by_type, get_static_map_items
-from utils import nonethrows
+from utils import CharMap, nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
 from world_types import Terrain
-from multi_canvas import MultiCanvas
 from villager import Villager
+from custom_logging import debug_log
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
-
-RIGHT_PANEL_WIDTH_OUTSIDE = 25
-RIGHT_PANEL_WIDTH_INSIDE = RIGHT_PANEL_WIDTH_OUTSIDE - 2
 
 
 class Renderer:
@@ -27,15 +24,17 @@ class Renderer:
             True, # with_args
         )
         state.clock.on_tick(self.prepare_for_new_state)
-        
-        self._prev_canvas = self.build_empty_canvas()
-        self._next_canvas = None
 
-        map = self.state.map
+        self._prev_canvas = None
+        self._next_canvas = self.build_empty_canvas()
+
+        # Print a bunch of new lines to create empty space for our render.
         self._cursor = CursorMgr()
-        self._cursor.print_lns(len(map.map) + 1)
+        self._cursor.print_lns(self._next_canvas.get_height())
 
-        self._last_rendered = self._prev_canvas.get_canvas(0)
+        # Hard render everything the first time.
+        char_map = self._next_canvas.get_canvas(0)
+        self._render_char_map(char_map, None)
 
     def render_with_updates(self, timestep):
         self.prepare_for_new_state()
@@ -43,21 +42,23 @@ class Renderer:
 
     def render(self, timestep):
         canvas = self.get_canvas()
-        last_rendered = self._last_rendered
-        canvas_to_render = canvas.get_canvas(0) if timestep % 0.5 < 0.25 else canvas.get_canvas(1)
+        old_char_map = self._last_rendered
+        new_char_map = canvas.get_canvas(0) if timestep % 0.5 < 0.25 else canvas.get_canvas(1)
 
-        for jj in range(0, len(canvas_to_render)):
-            render_row = canvas_to_render[jj]
+        self._render_char_map(new_char_map, old_char_map)
+
+    def _render_char_map(self, new_char_map: CharMap, old_char_map: CharMap | None):
+        for jj in range(0, len(new_char_map)):
+            render_row = new_char_map[jj]
             for ii in range(0, len(render_row)):
                 render_char = render_row[ii]
-                reference_char = last_rendered[jj][ii]
-                if render_char == reference_char:
+                if old_char_map is not None and render_char == old_char_map[jj][ii]:
                     continue
                 self._cursor.print_at(ii + 1, jj + 1, render_char)
         self._cursor.flush()
-        self._last_rendered = canvas_to_render
+        self._last_rendered = new_char_map
 
-    def get_canvas(self) -> MultiCanvas:
+    def get_canvas(self) -> AppCanvas:
         if self._next_canvas is None:
             return self.build_canvas()
         return nonethrows(self._next_canvas, 'canvas_cache should be non-None.')
@@ -67,15 +68,14 @@ class Renderer:
             self._prev_canvas = self._next_canvas.duplicate()
             self._next_canvas = None
 
-    def build_empty_canvas(self) -> MultiCanvas:
+    def build_empty_canvas(self) -> AppCanvas:
         map = self.state.map
-        return MultiCanvas(
-            map.get_width() + RIGHT_PANEL_WIDTH_OUTSIDE,
-            map.get_height() + 1, # Add one row at the bottom for user input
-            2,  # number of canvases
+        return AppCanvas(
+            map.get_width(),
+            map.get_height(),
         )
 
-    def build_canvas(self) -> MultiCanvas:
+    def build_canvas(self) -> AppCanvas:
         self._next_canvas = self.build_empty_canvas()
         self.render_background()
         self.render_static_items()
@@ -86,7 +86,7 @@ class Renderer:
 
     def render_background(self):
         map = self.state.map
-        canvas = self.get_canvas()
+        canvas = self.get_canvas().map
         for ii, row in enumerate(map.map):
             for jj, col in enumerate(row):
                 colour = get_colour(col)
@@ -99,17 +99,16 @@ class Renderer:
 
     def render_static_items(self):
         items = get_static_map_items(self.state)
-        canvas = self.get_canvas()
+        canvas = self.get_canvas().map
         for item in items:
             canvas.render_char_map(
                 item.get_loc(),
                 item.render(),
-                [0,1]
+                [0, 1]
             )
 
     def render_villager_overlay(self):
-        map = self.state.map
-        canvas = self.get_canvas()
+        canvas = self.get_canvas().map
         villagers = get_map_items_by_type(self.state, Villager)
         for villager in villagers.values():
             canvas.render_char_map(
@@ -119,19 +118,8 @@ class Renderer:
             )
 
     def render_right_panel(self):
-        map = self.state.map
-        user_input = self.state.user_input.current_input
-
-        canvas = self.get_canvas()
-        box = canvas.render_box(
-            map.get_width(),
-            0,
-            RIGHT_PANEL_WIDTH_OUTSIDE,
-            map.get_height(),
-            [0, 1],
-        )
-
-        box.render_string(
+        canvas = self.get_canvas().right_panel
+        canvas.render_string(
             (0, -1),
             'RESOURCES',
             [0,1]
@@ -139,22 +127,19 @@ class Renderer:
 
         resource_infos = self.state.storage.get_resource_info()
         for ii, ri in enumerate(resource_infos):
-            box.render_string(
+            canvas.render_string(
                 (2, ii),
                 ri['list_entry'],
                 [0,1]
             )
 
     def render_cmd_line(self): 
-        canvas = nonethrows(self._next_canvas)
+        canvas = self.get_canvas().cmd_bar
         user_input = self.state.user_input.current_input
 
-        map = self.state.map
-        y = map.get_height()
-        
         text = '> ' + user_input
         canvas.render_string(
-            (0, y),
+            (0, 0),
             text,
             [0,1]
         )

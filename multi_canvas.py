@@ -32,7 +32,7 @@ class MultiCanvas:
             self._canvases[ii][y][x] = char
 
     def render_box(self, x, y, width, height, canvas_ids=[0], render_border=True, add_padding=True):
-        if (width < 2 or height < 2):
+        if render_border and (width < 2 or height < 2):
             raise Exception()
         horz_border = set([y, y + height - 1])
         vert_border = set([x, x + width - 1])
@@ -95,4 +95,10 @@ class MultiCanvas:
                 content += row[jj]
             content += '\n'
         return content
+    
+    def get_width(self) -> int:
+        return self._width
+    
+    def get_height(self) -> int:
+        return self._height
 
