@@ -32,6 +32,9 @@ class Villager(MapItemBase):
     def get_job(self) -> JobBase:
         return nonethrows(self.get_nullable_job())
 
+    def get_shortname(self) -> str:
+        return "V{}".format(str(self.get_id()))
+
     def _vibe(self):
         self._thirst += 5 * random.uniform(0, 1)
         self._hunger += 1 * random.uniform(0, 1)

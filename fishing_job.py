@@ -16,5 +16,9 @@ class FishingJob(JobBase):
                 storage.increment_resource(ResourceType.FISH, 1)
                 FishingJob.get_job_ledger_api().remove_job(self)
         villager.walk_towards(water_pos)
+
+
+    def get_job_name(self) -> str:
+        return "Fishing"
             
         

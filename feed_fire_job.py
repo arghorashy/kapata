@@ -20,4 +20,7 @@ class FeedFireJob(JobBase):
             return
         fire.feed_fire()
         FeedFireJob.get_job_ledger_api().remove_job(self)
+
+    def get_job_name(self) -> str:
+        return "Feeding Fire"
         

@@ -36,3 +36,6 @@ class CutTreeJob(JobBase):
         tree.cut()
         if tree.get_status() == TreeStatus.NON_EXISTENT:
             CutTreeJob.get_job_ledger_api().remove_job(self)
+
+    def get_job_name(self) -> str:
+        return "Cutting Tree"

@@ -1,9 +1,11 @@
 import copy
+from multi_canvas_base import MultiCanvasBase
 from multi_canvas_box import MultiCanvasBox
+from multi_canvas_line_renderer import MultiCanvasLineRenderer
 from utils import CharMap, Coords
 
 
-class MultiCanvas:
+class MultiCanvas(MultiCanvasBase):
     def __init__(self, width, height, no_canvases=1):
         if int(no_canvases) != no_canvases or no_canvases < 1:
             raise Exception()
@@ -86,6 +88,15 @@ class MultiCanvas:
                 if x > self._width:
                     raise Exception()
                 canvas[y0][x] = char
+
+    def render_lines(self, loc: Coords, lines: list[str], canvas_ids=[0]) -> MultiCanvasLineRenderer:
+        x0, y0 = loc
+        for ii, line in enumerate(lines):
+            self.render_string((x0, y0 + ii), line, canvas_ids)
+        return MultiCanvasLineRenderer(self, (x0, y0 + len(lines)))
+    
+    def get_line_renderer(self, coords) -> MultiCanvasLineRenderer:
+        return MultiCanvasLineRenderer(self, coords)
 
     # We can likely get rid of this
     def to_string(self, canvas_id):

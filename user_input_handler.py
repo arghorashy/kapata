@@ -1,11 +1,15 @@
 import threading
 import queue
-from custom_logging import debug_log
 import os
 from get_key_press import SpecialKeyNames, get_key_press
-from custom_logging import debug_log
+from enum import Enum
 
 WORK_TOKEN = object()
+
+
+class AppMode(Enum):
+    RESOURCES = 1
+    JOBS = 2
 
 class ThreadSafeSignal:
     def __init__(self):
@@ -34,6 +38,7 @@ class ThreadSafeSignal:
 class UserInputHandler(threading.Thread):
     def __init__(self):
         self.current_input = ''
+        self.current_mode = AppMode.RESOURCES
         self._unhandled_ip_signal = ThreadSafeSignal()
 
         threading.Thread.__init__(self)
@@ -49,14 +54,23 @@ class UserInputHandler(threading.Thread):
                 while True:
                     k = get_key_press()
                     if k not in SpecialKeyNames:
-                        debug_log(k)
                         self.current_input += k
                     elif k == 'backspace':
                         self.current_input = self.current_input[:-1]
+                    elif k == 'return':
+                        cmd = self.current_input
+                        self.current_input = ''
+                        self._parse_cmd(cmd)
                     self._unhandled_ip_signal.set_signal()
 
             except (KeyboardInterrupt, SystemExit):
                 os.system('stty sane')
+
+    def _parse_cmd(self, cmd: str):
+        if cmd == 'show resources':
+            self.current_mode = AppMode.RESOURCES
+        elif cmd == 'show jobs':
+            self.current_mode = AppMode.JOBS
                     
 
 

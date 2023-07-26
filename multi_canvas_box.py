@@ -1,13 +1,15 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from multi_canvas_base import MultiCanvasBase
+from multi_canvas_line_renderer import MultiCanvasLineRenderer
 from utils import CharMap, Coords
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from multi_canvas import MultiCanvas
 
-class MultiCanvasBox:
+class MultiCanvasBox(MultiCanvasBase):
     def __init__(self, canvas: MultiCanvas, x0: int, y0: int, x_max: int, y_max: int):
         self._x0 = x0
         self._y0 = y0
@@ -31,9 +33,20 @@ class MultiCanvasBox:
 
     def render_string(self, coords: Coords, string: str, canvas_ids=[0]):
         (x1, y1) = self._convert_to_global_coords(coords)
-        x_end = x1 + len(string)
-        assert x_end <= self._x_max
+        # Make sure the string or an ellipsified version of the string showing
+        # the first 2 chars would fit.
+        string = maybe_ellipsify(string, self._x_max - x1)
         self._canvas.render_string((x1, y1), string, canvas_ids)
+
+    def render_lines(self, coords: Coords, lines: list[str], canvas_ids=[0]) -> MultiCanvasLineRenderer:
+        (x0, y0) = coords
+        (x1, y1) = self._convert_to_global_coords(coords)
+        for ii, line in enumerate(lines):
+            self.render_string((x1, y1 + ii), line, canvas_ids)
+        return MultiCanvasLineRenderer(self, (x0, y0 + len(lines)))
+    
+    def get_line_renderer(self, coords) -> MultiCanvasLineRenderer:
+        return MultiCanvasLineRenderer(self, coords)
 
     def _convert_to_global_coords(self, coords: Coords) -> Coords:
         dx, dy = coords
@@ -42,3 +55,9 @@ class MultiCanvasBox:
         assert x1 <= self._x_max
         assert y1 <= self._y_max 
         return (x1, y1)
+    
+
+def maybe_ellipsify(string: str, max_len: int) -> str:
+    if len(string) <= max_len:
+        return string
+    return string[:max_len-1] + "…"

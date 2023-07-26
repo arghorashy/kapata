@@ -1,0 +1,21 @@
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from utils import Coords
+
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from multi_canvas_base import MultiCanvasBase
+
+
+class MultiCanvasLineRenderer:
+    def __init__(self, canvas: 'MultiCanvasBase', coords: Coords):
+        self._canvas = canvas
+        self._coords = coords
+
+    def render_lines(self, lines: list[str], canvas_ids=[0]):
+        x0, y0 = self._coords
+        for ii, line in enumerate(lines):
+            self._canvas.render_string((x0, y0 + ii), line, canvas_ids)
+        self._coords = (x0, y0 + len(lines))
+        return self

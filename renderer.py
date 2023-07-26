@@ -1,12 +1,13 @@
 from app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
+from job import JobBase
 from map_item_selectors import get_map_items_by_type, get_static_map_items
+from user_input_handler import AppMode
 from utils import CharMap, nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
 from world_types import Terrain
 from villager import Villager
-from custom_logging import debug_log
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
@@ -127,6 +128,13 @@ class Renderer:
             )
 
     def render_right_panel(self):
+        mode = self.state.user_input.current_mode
+        if mode == AppMode.RESOURCES:
+            self.render_resources()  
+        elif mode == AppMode.JOBS:
+            self.render_jobs()
+
+    def render_resources(self):
         canvas = self.get_canvas().right_panel
         canvas.render_string(
             (0, -1),
@@ -141,6 +149,44 @@ class Renderer:
                 ri['list_entry'],
                 [0,1]
             )
+    
+    def render_jobs(self):
+        canvas = self.get_canvas().right_panel
+        line_renderer = canvas.get_line_renderer((0, -1))
+        line_renderer.render_lines(
+            ['JOBS'],
+            [0,1]
+        )
+
+        jobs = self.get_jobs_content()
+        for job in jobs:
+            line_renderer.render_lines(
+                ['  ' + job],
+                [0,1]
+            )
+
+    def get_jobs_content(self):
+        jobs = self.state.jobs.get_jobs()
+        job_infos = []
+        for job in jobs:
+            assignee = job.get_assignee()
+            assignee_str = ''
+            if assignee is not None:
+                assignee_str = assignee.get_shortname()
+            job_infos.append({
+                'name': job.get_job_name(),
+                'assignee': assignee_str,
+            })
+        job_infos.sort(key = lambda job: job['name'], reverse=True)
+        job_infos.sort(key = lambda job: job['assignee'], reverse=True)
+
+        job_strs = []
+        for job in job_infos:
+            if job['assignee'] == '':
+                job_strs.append("{}".format(job['name']))
+            else:
+                job_strs.append("{} ~ {}".format(job['name'], job['assignee']))
+        return job_strs
 
     def render_cmd_line(self): 
         canvas = self.get_canvas().cmd_bar

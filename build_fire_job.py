@@ -15,3 +15,5 @@ class BuildFireJob(JobBase):
         if not fire.get_status() == FireStatus.BUILDING:
             BuildFireJob.get_job_ledger_api().remove_job(self)
         
+    def get_job_name(self) -> str:
+        return "Building Fire"

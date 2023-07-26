@@ -34,11 +34,6 @@ class Weather:
         # Don't abruptly update to the new cosine curve - use an average to get
         # there somewhat smoothly.
         self._current_temp = (curr + expected_current) / 2
-        debug_log("curr: %0.1f  high: %0.1f  expected: %0.1f" % (
-            curr, 
-            high, 
-            expected_current,
-        ))
 
     def _compute_next_daily_high(self):
         temps = range(TEMP_MIN, TEMP_MAX + 1)
