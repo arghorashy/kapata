@@ -28,12 +28,14 @@ class MultiCanvas(MultiCanvasBase):
     def get_canvas(self, canvas_id: int) -> CharMap:
         return self._canvases[canvas_id]
 
-    def set_cell(self, coords: Coords, char, canvas_ids=[0]):
+    def set_cell(self, coords: Coords, char, canvas_ids=None):
+        canvas_ids = self._maybe_get_canvas_ids(canvas_ids)
         x, y = coords
         for ii in canvas_ids:
             self._canvases[ii][y][x] = char
 
-    def render_box(self, x, y, width, height, canvas_ids=[0], render_border=True, add_padding=True):
+    def render_box(self, x, y, width, height, canvas_ids=None, render_border=True, add_padding=True):
+        canvas_ids = self._maybe_get_canvas_ids(canvas_ids)
         if render_border and (width < 2 or height < 2):
             raise Exception()
         horz_border = set([y, y + height - 1])
@@ -66,7 +68,8 @@ class MultiCanvas(MultiCanvasBase):
             y + height - offsets,
         )
 
-    def render_char_map(self, loc: Coords, char_map: CharMap, canvas_ids=[0]): 
+    def render_char_map(self, loc: Coords, char_map: CharMap, canvas_ids=None): 
+        canvas_ids = self._maybe_get_canvas_ids(canvas_ids)
         x0, y0 = loc
         for canvas_id in canvas_ids:
             canvas = self._canvases[canvas_id]
@@ -76,7 +79,8 @@ class MultiCanvas(MultiCanvasBase):
                     dy = ii
                     canvas[y0 + dy][x0 + dx] = char
 
-    def render_string(self, loc: Coords, string: str, canvas_ids=[0]):
+    def render_string(self, loc: Coords, string: str, canvas_ids=None):
+        canvas_ids = self._maybe_get_canvas_ids(canvas_ids)
         x0, y0 = loc
         if y0 < 0 or y0 >= self._height or x0 < 0:
             print(y0, self._height, x0)
@@ -89,7 +93,8 @@ class MultiCanvas(MultiCanvasBase):
                     raise Exception()
                 canvas[y0][x] = char
 
-    def render_lines(self, loc: Coords, lines: list[str], canvas_ids=[0]) -> MultiCanvasLineRenderer:
+    def render_lines(self, loc: Coords, lines: list[str], canvas_ids=None) -> MultiCanvasLineRenderer:
+        canvas_ids = self._maybe_get_canvas_ids(canvas_ids)
         x0, y0 = loc
         for ii, line in enumerate(lines):
             self.render_string((x0, y0 + ii), line, canvas_ids)
@@ -112,4 +117,9 @@ class MultiCanvas(MultiCanvasBase):
     
     def get_height(self) -> int:
         return self._height
+    
+    def _maybe_get_canvas_ids(self, canvas_ids: list[int] | None) -> list[int]:
+        if canvas_ids is not None:
+            return canvas_ids
+        return list(range(0, len(self._canvases)))
 

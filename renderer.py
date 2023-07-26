@@ -92,7 +92,7 @@ class Renderer:
         canvas = self.get_canvas().status_bar
 
         content = "{}    {}°C".format(time_string, temperature)
-        canvas.render_string((0, 0), content, [0, 1])
+        canvas.render_string((0, 0), content)
 
     def render_background(self):
         map = self.state.map
@@ -104,7 +104,6 @@ class Renderer:
                 canvas.set_cell(
                     (jj, ii),
                     f"{colour}{char}{colour.OFF}",
-                    [0, 1]
                 )
 
     def render_static_items(self):
@@ -114,7 +113,6 @@ class Renderer:
             canvas.render_char_map(
                 item.get_loc(),
                 item.render(),
-                [0, 1]
             )
 
     def render_villager_overlay(self):
@@ -139,7 +137,6 @@ class Renderer:
         canvas.render_string(
             (0, -1),
             'RESOURCES',
-            [0,1]
         )
 
         resource_infos = self.state.storage.get_resource_info()
@@ -147,7 +144,6 @@ class Renderer:
             canvas.render_string(
                 (2, ii),
                 ri['list_entry'],
-                [0,1]
             )
     
     def render_jobs(self):
@@ -155,14 +151,12 @@ class Renderer:
         line_renderer = canvas.get_line_renderer((0, -1))
         line_renderer.render_lines(
             ['JOBS'],
-            [0,1]
         )
 
         jobs = self.get_jobs_content()
         for job in jobs:
             line_renderer.render_lines(
                 ['  ' + job],
-                [0,1]
             )
 
     def get_jobs_content(self):
@@ -196,7 +190,6 @@ class Renderer:
         canvas.render_string(
             (0, 0),
             text,
-            [0,1]
         )
 
 

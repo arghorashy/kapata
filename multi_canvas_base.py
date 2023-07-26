@@ -4,16 +4,16 @@ from utils import CharMap, Coords
 
 class MultiCanvasBase:
 
-    def set_cell(self, coords: Coords, char: str, canvas_ids=[0]):
+    def set_cell(self, coords: Coords, char: str, canvas_ids: list[int] | None):
         raise NotImplementedError()
 
-    def render_char_map(self, coords: Coords, char_map: CharMap, canvas_ids=[0]):
+    def render_char_map(self, coords: Coords, char_map: CharMap, canvas_ids: list[int] | None):
         raise NotImplementedError()
 
-    def render_string(self, coords: Coords, string: str, canvas_ids=[0]):
+    def render_string(self, coords: Coords, string: str, canvas_ids: list[int] | None):
         raise NotImplementedError()
     
-    def render_lines(self, coords: Coords, lines: list[str], canvas_ids=[0]) -> MultiCanvasLineRenderer:
+    def render_lines(self, coords: Coords, lines: list[str], canvas_ids: list[int] | None) -> MultiCanvasLineRenderer:
         raise NotImplementedError()
     
     def get_line_renderer(self, coords) -> MultiCanvasLineRenderer:

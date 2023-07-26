@@ -17,11 +17,11 @@ class MultiCanvasBox(MultiCanvasBase):
         self._y_max = y_max
         self._canvas = canvas
 
-    def set_cell(self, coords: Coords, char: str, canvas_ids=[0]):
+    def set_cell(self, coords: Coords, char: str, canvas_ids=None):
         global_coords = self._convert_to_global_coords(coords)
         self._canvas.set_cell(global_coords, char, canvas_ids)
 
-    def render_char_map(self, coords: Coords, char_map: CharMap, canvas_ids=[0]):
+    def render_char_map(self, coords: Coords, char_map: CharMap, canvas_ids=None):
         (x1, y1) = self._convert_to_global_coords(coords) 
         char_map_height = len(char_map)
         char_map_width = len(char_map[0])
@@ -31,14 +31,14 @@ class MultiCanvasBox(MultiCanvasBase):
         assert y_max <= self._y_max
         self._canvas.render_char_map((x1, y1), char_map, canvas_ids)  
 
-    def render_string(self, coords: Coords, string: str, canvas_ids=[0]):
+    def render_string(self, coords: Coords, string: str, canvas_ids=None):
         (x1, y1) = self._convert_to_global_coords(coords)
         # Make sure the string or an ellipsified version of the string showing
         # the first 2 chars would fit.
         string = maybe_ellipsify(string, self._x_max - x1)
         self._canvas.render_string((x1, y1), string, canvas_ids)
 
-    def render_lines(self, coords: Coords, lines: list[str], canvas_ids=[0]) -> MultiCanvasLineRenderer:
+    def render_lines(self, coords: Coords, lines: list[str], canvas_ids=None) -> MultiCanvasLineRenderer:
         (x0, y0) = coords
         (x1, y1) = self._convert_to_global_coords(coords)
         for ii, line in enumerate(lines):

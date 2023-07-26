@@ -13,7 +13,7 @@ class MultiCanvasLineRenderer:
         self._canvas = canvas
         self._coords = coords
 
-    def render_lines(self, lines: list[str], canvas_ids=[0]):
+    def render_lines(self, lines: list[str], canvas_ids=None):
         x0, y0 = self._coords
         for ii, line in enumerate(lines):
             self._canvas.render_string((x0, y0 + ii), line, canvas_ids)
