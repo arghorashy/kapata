@@ -65,6 +65,6 @@ def timestep_to_real_timedate(step):
     month = str(int((step % MINS_IN_YEAR) / MINS_IN_MONTH)).zfill(2)
     day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAYS)).zfill(2)
     hour = str(int((step % MINS_IN_DAYS) / MINS_IN_HOURS)).zfill(2)
-    minute = str(step % MINS_IN_HOURS).zfill(2)
+    minute = str(round(step % MINS_IN_HOURS)).zfill(2)
 
     return '{}-{}-{} {}:{}'.format(year, month, day, hour, minute)

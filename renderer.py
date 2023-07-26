@@ -77,12 +77,18 @@ class Renderer:
 
     def build_canvas(self) -> AppCanvas:
         self._next_canvas = self.build_empty_canvas()
+        self.render_status_bar()
         self.render_background()
         self.render_static_items()
         self.render_villager_overlay()
         self.render_right_panel()
         self.render_cmd_line()
         return self._next_canvas
+    
+    def render_status_bar(self):
+        time_string = self.state.clock.get_real_timedate()
+        canvas = self.get_canvas().status_bar
+        canvas.render_string((0, 0), time_string, [0, 1])
 
     def render_background(self):
         map = self.state.map
