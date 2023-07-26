@@ -87,7 +87,7 @@ class Renderer:
     
     def render_status_bar(self):
         time_string = self.state.clock.get_real_timedate()
-        temperature = self.state.weather.temp
+        temperature = self.state.weather.get_curr_temp()
         canvas = self.get_canvas().status_bar
 
         content = "{}    {}°C".format(time_string, temperature)

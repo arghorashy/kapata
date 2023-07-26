@@ -11,13 +11,14 @@ from custom_logging import debug_log
 if TYPE_CHECKING:
     from world_state import State
 
-MINS_IN_HOURS = 60
+MINS_IN_HOUR = 60
 HOURS_IN_DAYS = 24
 DAYS_IN_MONTH = 30
 MONTHS_IN_YEAR = 12
 
-MINS_IN_DAYS = MINS_IN_HOURS * HOURS_IN_DAYS
-MINS_IN_MONTH = MINS_IN_DAYS * DAYS_IN_MONTH
+# One minute in simulation is a tick
+MINS_IN_DAY = MINS_IN_HOUR * HOURS_IN_DAYS
+MINS_IN_MONTH = MINS_IN_DAY * DAYS_IN_MONTH
 MINS_IN_YEAR = MINS_IN_MONTH * MONTHS_IN_YEAR
 
 class Clock:
@@ -50,6 +51,8 @@ class Clock:
         self._emitter.emit('quarter_tick', timestep=self._timestep)
         if self._timestep % 1 == 0:
             self._emitter.emit('tick', timestep=self._timestep)
+        if self._timestep % MINS_IN_DAY == 0:
+            self._emitter.emit('new_day', timestep=self._timestep)
 
     def on_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('tick', callback, with_args)
@@ -57,14 +60,17 @@ class Clock:
     def on_quarter_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('quarter_tick', callback, with_args)
     
+    def on_new_day(self, callback, with_args: bool = False) -> EmitterTokenBase:
+        return self._emitter.listen('new_day', callback, with_args)
+    
     def on_rerender_for_user_input(self, callback) -> EmitterTokenBase:
         return self._emitter.listen('rerender_for_user_input', callback, True, True)
 
 def timestep_to_real_timedate(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)
     month = str(int((step % MINS_IN_YEAR) / MINS_IN_MONTH)).zfill(2)
-    day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAYS)).zfill(2)
-    hour = str(int((step % MINS_IN_DAYS) / MINS_IN_HOURS)).zfill(2)
-    minute = str(round(step % MINS_IN_HOURS)).zfill(2)
+    day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAY)).zfill(2)
+    hour = str(int((step % MINS_IN_DAY) / MINS_IN_HOUR)).zfill(2)
+    minute = str(round(step % MINS_IN_HOUR)).zfill(2)
 
     return '{}-{}-{} {}:{}'.format(year, month, day, hour, minute)
