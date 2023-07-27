@@ -61,17 +61,18 @@ class JobBase:
         return self._villager
 
     def __repr__(self):
-        return self._repr()
+        return '~'.join(self._repr())
 
     def __hash__(self):
-        return hash(self._repr())
+        repr = self._repr()
+        return hash("{}~{}".format(repr[0], [1]))
     
     def __eq__(self, other):
         return hash(self) == hash(other)
 
-    def _repr(self): 
+    def _repr(self) -> list[str]: 
         villager = self._villager
         villager = villager if villager is not None else 'Not Assigned'
         target  = self._target_item
         target = target if target is not None else "No Target"
-        return "{}~{}~{}".format(self.__class__.__name__, target, villager)
+        return [self.__class__.__name__, str(target), str(villager)]
