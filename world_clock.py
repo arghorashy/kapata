@@ -4,8 +4,6 @@ from typing import TYPE_CHECKING
 from emitter_token import EmitterTokenBase
 from event_emitter import EventEmitter
 import time
-import queue
-from custom_logging import debug_log
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -65,6 +63,13 @@ class Clock:
     
     def on_rerender_for_user_input(self, callback) -> EmitterTokenBase:
         return self._emitter.listen('rerender_for_user_input', callback, True, True)
+    
+    def get_hours(self) -> float:
+        return self._timestep % MINS_IN_DAY / MINS_IN_HOUR
+    
+    def is_dark(self) -> bool:
+        curr_hour = self.get_hours()
+        return curr_hour < 6 or curr_hour > 21
 
 def timestep_to_real_timedate(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)

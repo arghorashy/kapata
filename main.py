@@ -14,5 +14,5 @@ def exit_handler():
 atexit.register(exit_handler)
 
 while True:
-    state.clock.run_clock(400) 
+    state.clock.run_clock(10) 
     
