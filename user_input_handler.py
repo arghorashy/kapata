@@ -1,6 +1,8 @@
 import threading
 import queue
 import os
+import signal
+import sys
 from get_key_press import SpecialKeyNames, get_key_press
 from enum import Enum
 
@@ -71,6 +73,12 @@ class UserInputHandler(threading.Thread):
             self.current_mode = AppMode.RESOURCES
         elif cmd == 'show jobs':
             self.current_mode = AppMode.JOBS
+        elif cmd == 'q' or cmd == 'quit':
+            # Move cursor all the way down and to the left before killing.
+            sys.stdout.write(u"\u001b[%dD" % 1000) # left
+            sys.stdout.write(u"\u001b[%dB" % 1000) # down
+            sys.stdout.flush()
+            os.kill(os.getpid(), signal.SIGTERM)
                     
 
 
