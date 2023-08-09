@@ -1,13 +1,12 @@
 from app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
-from job import JobBase
 from map_item_selectors import get_map_items_by_type, get_static_map_items
 from user_input_handler import AppMode
 from utils import CharMap, nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
 from world_types import Terrain
-from villager import Villager
+from creature import Creature
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)
@@ -81,7 +80,7 @@ class Renderer:
         self.render_status_bar()
         self.render_background()
         self.render_static_items()
-        self.render_villager_overlay()
+        self.render_creature_overlay()
         self.render_right_panel()
         self.render_cmd_line()
         return self._next_canvas
@@ -115,13 +114,13 @@ class Renderer:
                 item.render(),
             )
 
-    def render_villager_overlay(self):
+    def render_creature_overlay(self):
         canvas = self.get_canvas().map
-        villagers = get_map_items_by_type(self.state, Villager)
-        for villager in villagers.values():
+        creatures = get_map_items_by_type(self.state, Creature)
+        for creature in creatures.values():
             canvas.render_char_map(
-                villager.get_loc(), 
-                villager.render(), 
+                creature.get_loc(), 
+                creature.render(), 
                 [1],
             )
 

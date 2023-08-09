@@ -11,6 +11,7 @@ from world_map import WorldMap
 from villager import Villager
 from typing import TYPE_CHECKING, Mapping
 from tree import Tree
+from sheep import Sheep
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -36,6 +37,8 @@ class State:
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)
+        Sheep(self, 12, 12)
+        Sheep(self, 16, 10)
         Tree(self, 0, 0)
         Tree(self, 1, 0)
         Tree(self, 0, 1)
