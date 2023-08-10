@@ -12,6 +12,7 @@ from villager import Villager
 from typing import TYPE_CHECKING, Mapping
 from tree import Tree
 from sheep import Sheep
+import random
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -37,18 +38,19 @@ class State:
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)
+
         Sheep(self, 12, 12)
         Sheep(self, 16, 10)
-        Tree(self, 0, 0)
-        Tree(self, 1, 0)
-        Tree(self, 0, 1)
-        Tree(self, 1, 1)
-        Tree(self, 2, 1)
-        Tree(self, 1, 2)
-        Tree(self, 5, 5)
-        Tree(self, 6, 5)
-        Tree(self, 5, 6)
-        Tree(self, 6, 6)
+
+        # The idea here is that there is a diagonal line delineating the start
+        # of the forest. And then above that line, the forest gets thicker and
+        # thicker the further you get to that line. The values chosen below
+        # were determined experimentally until something decent was generated.
+        for ii in range(0, self.map.get_width()):
+            for jj in range(0, self.map.get_height()):
+                val = 0.75 * ii + 5 * jj
+                if val < 100 and random.uniform(0, 100) > val + 25:
+                    Tree(self, ii, jj)
 
     def add_map_item(self, item: MapItemBase):
         self.map_items[item.get_id()] = item
