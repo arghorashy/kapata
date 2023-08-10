@@ -1,9 +1,19 @@
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations 
+from typing import TYPE_CHECKING, Mapping
 from typing import TypeAlias, TypeVar
 from math import dist as math_dist
 from random import uniform as random_uniform
+from typing import TypeVar
+
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from map_item_base import MapItemBase
 
 Coords: TypeAlias = tuple[int, int]
 CharMap: TypeAlias = list[list[str]]
+
+TMapItemBase = TypeVar('TMapItemBase', bound='MapItemBase')
 TType = TypeVar('TType')
 
 def sign(num):
@@ -34,6 +44,8 @@ def nonethrows(v: TType | None, msg = None) -> TType:
     return v
 
 def get_closest(src: Coords, dests: list[Coords]) -> Coords:
+    if len(dests) == 0:
+        raise IndexError()
     closest = None
     distance = float('inf')
     for dest in dests:
@@ -41,6 +53,23 @@ def get_closest(src: Coords, dests: list[Coords]) -> Coords:
         if dist < distance:
             distance = dist
             closest = dest
+    if closest == None:
+        raise Exception()
+    return closest
+
+def get_closest_map_item( 
+    ref_loc: Coords, 
+    items: list[TMapItemBase]
+) -> TMapItemBase:
+    if len(items) == 0:
+        raise IndexError()
+    closest = None
+    distance = float('inf')
+    for item in items:
+        dist = math_dist(ref_loc, item.get_loc())
+        if dist < distance:
+            distance = dist
+            closest = item
     if closest == None:
         raise Exception()
     return closest

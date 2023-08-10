@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 
 TMapItemBase = TypeVar('TMapItemBase', bound='MapItemBase')
 
-
 def get_map_items_by_type(
     state: State, 
     map_item_class: type[TMapItemBase],

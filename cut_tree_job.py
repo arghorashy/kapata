@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from tree import Tree, TreeStatus
 from tree_selectors import get_trees_without_cut_jobs
-from utils import are_coords_equal, nonethrows
+from utils import are_coords_equal, get_closest_map_item, nonethrows
 from villager import Villager
 from job import JobBase
 
@@ -22,7 +22,8 @@ class CutTreeJob(JobBase):
             return
         trees = get_trees_without_cut_jobs(self._state)
         if len(trees) > 0:
-            self._target_item = trees.pop()
+            closest_tree = get_closest_map_item(villager.get_loc(), list(trees))
+            self._target_item = closest_tree
         else:
             CutTreeJob.get_job_ledger_api().remove_job(self)
 
