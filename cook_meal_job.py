@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class CookMealJob(JobBase):
     def __init__(self, state: State): 
-        super().__init__(state)
+        super().__init__(state, exclude_target_from_hash=True)
         self._complete = 0
         self._food: ResourceStorage = ResourceStorage()
 
@@ -27,8 +27,6 @@ class CookMealJob(JobBase):
             return
         self._target_item = fires[0]
         super().update_job_for_assignment(villager)
-        if self._target_item != None:
-            return
 
     def tick(self):
         villager = nonethrows(self._villager)

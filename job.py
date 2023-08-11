@@ -29,10 +29,14 @@ class JobBase:
             self, 
             state: State,
             target_item: MapItemBase | None = None,
+            # Useful if you only want one instance of this job
+            # to exist at a time.
+            exclude_target_from_hash = False,
         ):
         self._state = state
         self._target_item: MapItemBase | None = target_item
         self._villager: Villager | None = None
+        self._exclude_target_from_hash = exclude_target_from_hash
 
     def assign(self, villager: Villager):
         JobBase.get_job_ledger_api().assign_job(villager, self)
@@ -65,7 +69,10 @@ class JobBase:
 
     def __hash__(self):
         repr = self._repr()
-        return hash("{}~{}".format(repr[0], repr[1]))
+        if self._exclude_target_from_hash:
+            return hash(repr[0])
+        else:
+            return hash("{}~{}".format(repr[0], repr[1]))
     
     def __eq__(self, other):
         return hash(self) == hash(other)
