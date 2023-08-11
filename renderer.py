@@ -125,7 +125,7 @@ class Renderer:
             )
 
     def render_right_panel(self):
-        mode = self.state.user_input.current_mode
+        mode = self.state.user_input.mode_state.mode
         if mode == AppMode.RESOURCES:
             self.render_resources()  
         elif mode == AppMode.JOBS:

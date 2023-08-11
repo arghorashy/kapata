@@ -6,13 +6,10 @@ import sys
 from get_key_press import SpecialKeyNames, get_key_press
 from enum import Enum
 
+from mode_state import AppMode, ModeState
+
 WORK_TOKEN = object()
 
-
-class AppMode(Enum):
-    RESOURCES = 1
-    JOBS = 2
-    ACTIVITIES = 3
 
 class ThreadSafeSignal:
     def __init__(self):
@@ -41,7 +38,8 @@ class ThreadSafeSignal:
 class UserInputHandler(threading.Thread):
     def __init__(self):
         self.current_input = ''
-        self.current_mode = AppMode.RESOURCES
+        self.mode_state = ModeState(AppMode.RESOURCES)
+
         self._unhandled_ip_signal = ThreadSafeSignal()
 
         threading.Thread.__init__(self)
@@ -56,6 +54,8 @@ class UserInputHandler(threading.Thread):
             try:
                 while True:
                     k = get_key_press()
+                    if self.mode_state.capture_keystrokes:
+                        continue
                     if k not in SpecialKeyNames:
                         self.current_input += k
                     elif k == 'backspace':
@@ -71,11 +71,11 @@ class UserInputHandler(threading.Thread):
 
     def _parse_cmd(self, cmd: str):
         if cmd == 'show resources':
-            self.current_mode = AppMode.RESOURCES
+            self.mode_state = ModeState(AppMode.RESOURCES)
         elif cmd == 'show jobs':
-            self.current_mode = AppMode.JOBS
+            self.mode_state = ModeState(AppMode.JOBS)
         elif cmd == 'show activities':
-            self.current_mode = AppMode.ACTIVITIES
+            self.mode_state = ModeState(AppMode.ACTIVITIES)
         #elif cmd == ''
         elif cmd == 'q' or cmd == 'quit':
             # Move cursor all the way down and to the left before killing.
