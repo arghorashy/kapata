@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from creature import Creature
+from resource_storage import ResourceType
 from utils import CharMap
 
 
@@ -8,11 +9,32 @@ class Sheep(Creature):
     def __init__(self, state, x, y):
         super().__init__(state, x, y)
 
+        self._wool = 100
+        self._sheering_progress = 0
+
     def get_shortname(self) -> str:
         return "V{}".format(str(self.get_id()))
 
-    def _vibe(self):
+    def _vibe(self, _busy: bool):
+        jobs = self._state.jobs
+        if jobs.is_job_target(self):
+            # being targeted by job, so stop growing and stop moving
+            return
+        if self._wool < 99:
+            self._wool += 0.5
         self._random_walk()
+
+    def sheer(self):
+        if self._sheering_progress < 100:
+            self._sheering_progress += 5
+        else:
+            storage = self._state.storage
+            storage.increment_resource(ResourceType.WOOL, 10)
+            self._sheering_progress = 0
+            self._wool = 0
+
+    def get_wool(self) -> int:
+        return self._wool
 
     def render(self) -> CharMap:
         return [

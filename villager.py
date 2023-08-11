@@ -26,7 +26,10 @@ class Villager(Creature):
     def get_shortname(self) -> str:
         return "V{}".format(str(self.get_id()))
 
-    def _vibe(self):
+    def _vibe(self, busy: bool):
+        if busy:
+            return
+
         job = self.get_nullable_job()
         if job is not None:
             job.tick()

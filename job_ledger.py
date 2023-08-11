@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Tuple
 from typing import TypeAlias
+from map_item_base import MapItemBase
 from utils import nonethrows
 
 # Needed to avoid circular dependencies due to type hints.
@@ -20,9 +21,7 @@ class _JobLedgerRestrictedAPI:
         self._job_ledger = job_ledger
 
     def add_job(self, job: JobBase):
-        job_not_unassigned = job not in self._job_ledger.unassigned_jobs
-        job_not_assigned = job not in self._job_ledger.assigned_jobs.values()
-        if job_not_unassigned and job_not_assigned:
+        if not self.has_job(job):
             self._job_ledger.unassigned_jobs.add(job)
     
     def get_jobs(self) -> list[JobBase]:
@@ -34,6 +33,20 @@ class _JobLedgerRestrictedAPI:
                 continue
             output.append(job)
         return output
+    
+    def has_job(self, job: JobBase) -> bool:
+        job_unassigned = job in self._job_ledger.unassigned_jobs
+        job_assigned = job in self._job_ledger.assigned_jobs.values()
+        return job_unassigned or job_assigned
+    
+    def is_job_target(self, item: MapItemBase) -> bool:
+        for job in self._job_ledger.unassigned_jobs:
+            if job.get_target_item() == item:
+                return True
+        for job in self._job_ledger.assigned_jobs.values():
+            if job is not None and job.get_target_item() == item:
+                return True
+        return False
 
     def get_job_by_villager(self, villager: Villager) -> JobBase | None:
         id = villager.get_id()

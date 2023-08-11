@@ -18,7 +18,7 @@ class Tree(MapItemBase):
         self._hitpoints = 100
 
     def cut(self):
-        self._hitpoints -= 25
+        self._hitpoints -= 10
         if self._hitpoints > 0:
             return
         self._state.storage.increment_resource(ResourceType.WOOD, 50)

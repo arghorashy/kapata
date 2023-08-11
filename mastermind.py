@@ -6,7 +6,9 @@ from fire import Fire
 from fishing_job import FishingJob
 from map_item_selectors import get_idle_villagers, get_map_items_by_type
 from resource_storage import ResourceType
+from shear_sheep_job import ShearSheepJob
 from villager import Villager
+from sheep import Sheep
 from world_state import State
 
 class Mastermind:
@@ -27,6 +29,7 @@ class Mastermind:
         self._maybe_feed_fire()
         self._maybe_fish()
         self._maybe_cook_simple_meal()
+        self._maybe_shear_sheep()
         
     def _maybe_add_cut_wood_jobs(self):
         state = self._state
@@ -80,6 +83,13 @@ class Mastermind:
             jobs_to_add = target_jobs - len(cooking_jobs)
             for ii in range(0, jobs_to_add):
                 state.jobs.add_job(CookMealJob(state))
+
+    def _maybe_shear_sheep(self):
+        state = self._state
+        sheeps = get_map_items_by_type(state, Sheep)
+        for sheep in sheeps.values():
+            if sheep.get_wool() > 90:
+                state.jobs.add_job(ShearSheepJob(state, sheep))
 
 
     ###################################

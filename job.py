@@ -65,7 +65,7 @@ class JobBase:
 
     def __hash__(self):
         repr = self._repr()
-        return hash("{}~{}".format(repr[0], [1]))
+        return hash("{}~{}".format(repr[0], repr[1]))
     
     def __eq__(self, other):
         return hash(self) == hash(other)

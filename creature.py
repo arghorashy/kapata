@@ -44,21 +44,26 @@ class Creature(MapItemBase):
         self._update_sleepiness()
 
         food_avail = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL) > 0
+        busy = False
 
         if not self._is_asleep and self._should_sleep():
             self._is_asleep = True
+            busy = True
         elif self._is_asleep and self._should_awake():
             self._is_asleep = False
         elif self._is_asleep:
+            busy = True
             return
         elif self._thirst > 80:
             self._drink()
+            busy = True
         elif self._hunger > 80 and food_avail:
             self._eat()
-        else:
-            self._vibe() 
+            busy = True
 
-    def _vibe(self):
+        self._vibe(busy) 
+
+    def _vibe(self, busy: bool):
         raise NotImplementedError()
 
     def walk_towards(self, dest):

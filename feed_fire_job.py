@@ -1,7 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from fire import Fire, FireStatus
+from fire import Fire
 from job import JobBase
 from utils import are_coords_equal, nonethrows
 

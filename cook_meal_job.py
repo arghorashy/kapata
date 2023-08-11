@@ -43,7 +43,7 @@ class CookMealJob(JobBase):
             return
         if self._food.get_amount(ResourceType.FISH) < 1:
             self._food.take_from(storage, ResourceType.FISH, 1)
-        self._complete += 25
+        self._complete += 10
         if self._complete < 100:
             return
         storage.increment_resource(ResourceType.SIMPLE_MEAL, 1)

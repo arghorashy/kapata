@@ -6,12 +6,14 @@ class ResourceType(Enum):
     WOOD = 1
     FISH = 2
     SIMPLE_MEAL = 3
+    WOOL = 4
 
 
 ResourceNames: Mapping[ResourceType, str] = {
     ResourceType.WOOD: 'wood',
     ResourceType.FISH: 'fish',
     ResourceType.SIMPLE_MEAL: 'simple_meal',
+    ResourceType.WOOL: 'wool',
 }
 
 class ResourceInfo(TypedDict):
