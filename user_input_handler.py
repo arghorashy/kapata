@@ -76,6 +76,7 @@ class UserInputHandler(threading.Thread):
             self.current_mode = AppMode.JOBS
         elif cmd == 'show activities':
             self.current_mode = AppMode.ACTIVITIES
+        #elif cmd == ''
         elif cmd == 'q' or cmd == 'quit':
             # Move cursor all the way down and to the left before killing.
             sys.stdout.write(u"\u001b[%dD" % 1000) # left

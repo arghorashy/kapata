@@ -60,9 +60,9 @@ def get_closest(src: Coords, dests: list[Coords]) -> Coords:
 def get_closest_map_item( 
     ref_loc: Coords, 
     items: list[TMapItemBase]
-) -> TMapItemBase:
+) -> TMapItemBase | None:
     if len(items) == 0:
-        raise IndexError()
+        return None
     closest = None
     distance = float('inf')
     for item in items:

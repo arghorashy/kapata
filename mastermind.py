@@ -4,7 +4,8 @@ from cut_tree_job import CutTreeJob
 from feed_fire_job import FeedFireJob
 from fire import Fire
 from fishing_job import FishingJob
-from map_item_selectors import get_idle_villagers, get_map_items_by_type
+from map_item_selectors import get_map_items_by_type
+from villager_selectors import get_idle_villagers
 from resource_storage import ResourceType
 from shear_sheep_job import ShearSheepJob
 from villager import Villager

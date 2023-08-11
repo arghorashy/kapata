@@ -1,8 +1,10 @@
 import random
+from fire import Fire
+from map_item_selectors import get_map_items_by_type
 from position_selectors import get_closest_water_position, get_valid_positions
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
-from utils import CharMap, are_coords_adjacent, get_direction, nonethrows, add_coords, Coords
+from utils import CharMap, are_coords_adjacent, get_closest_map_item, get_direction, nonethrows, add_coords, Coords
 from world_clock import MINS_IN_DAY
 
 
@@ -42,9 +44,13 @@ class Creature(MapItemBase):
         food_avail = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL) > 0
         busy = False
 
-        if not self._is_asleep and self._should_sleep():
-            self._log_activity('sleeping')
+        if self._sleepiness < 1:
             self._is_asleep = True
+            self._log_activity('sleeping')
+            busy = True
+        if not self._is_asleep and self._should_sleep():
+            self._go_to_sleep()
+            self._log_activity('going to sleep')
             busy = True
         elif self._is_asleep and self._should_awake():
             self._is_asleep = False
@@ -99,7 +105,7 @@ class Creature(MapItemBase):
 
     def _should_awake(self):
         clock = self._state.clock
-        if clock.is_dark() and self._sleepiness < 2:
+        if clock.is_dark() and self._sleepiness < 5:
             return True
         if not clock.is_dark() and self._sleepiness < 25:
             return True
@@ -113,6 +119,15 @@ class Creature(MapItemBase):
             return True
         return False
     
+    def _go_to_sleep(self):
+        fires = list(get_map_items_by_type(self._state, Fire).values())
+        fire = get_closest_map_item(self.get_loc(), fires)
+        if fire is not None and not are_coords_adjacent(self.get_loc(), fire.get_loc()):
+            self.walk_towards(fire.get_loc())
+        else:
+            self._log_activity('sleeping')
+            self._is_asleep = True
+
     def _log_activity(self, activity: str) -> None:
         self._state.activities.set(self, activity)
 
