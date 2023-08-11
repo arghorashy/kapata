@@ -1,16 +1,9 @@
-# Needed to avoid circular dependencies due to type hints.
-from __future__ import annotations
-from typing import TYPE_CHECKING
 import random
 from position_selectors import get_closest_water_position, get_valid_positions
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap, are_coords_adjacent, get_direction, nonethrows, add_coords, Coords
 from world_clock import MINS_IN_DAY
-
-# Needed to avoid circular dependencies due to type hints.
-if TYPE_CHECKING:
-    from job import JobBase
 
 
 class Creature(MapItemBase):
@@ -27,6 +20,9 @@ class Creature(MapItemBase):
 
     def get_loc(self) -> Coords:
         return self._loc
+    
+    def get_shortname(self) -> str:
+        raise NotImplementedError()
 
     def _update_sleepiness(self):
         clock = self._state.clock
@@ -47,17 +43,21 @@ class Creature(MapItemBase):
         busy = False
 
         if not self._is_asleep and self._should_sleep():
+            self._log_activity('sleeping')
             self._is_asleep = True
             busy = True
         elif self._is_asleep and self._should_awake():
             self._is_asleep = False
         elif self._is_asleep:
+            self._log_activity('sleeping')
             busy = True
             return
         elif self._thirst > 80:
+            self._log_activity('drinking')
             self._drink()
             busy = True
         elif self._hunger > 80 and food_avail:
+            self._log_activity('eating')
             self._eat()
             busy = True
 
@@ -112,6 +112,9 @@ class Creature(MapItemBase):
         if not clock.is_dark() and self._sleepiness > 95:
             return True
         return False
+    
+    def _log_activity(self, activity: str) -> None:
+        self._state.activities.set(self, activity)
 
     def render(self) -> CharMap:
         raise NotImplementedError()

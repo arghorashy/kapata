@@ -130,6 +130,8 @@ class Renderer:
             self.render_resources()  
         elif mode == AppMode.JOBS:
             self.render_jobs()
+        elif mode == AppMode.ACTIVITIES:
+            self.render_activities()
 
     def render_resources(self):
         canvas = self.get_canvas().right_panel
@@ -157,6 +159,22 @@ class Renderer:
             line_renderer.render_lines(
                 ['  ' + job],
             )
+
+    def render_activities(self):
+        canvas = self.get_canvas().right_panel
+        line_renderer = canvas.get_line_renderer((0, -1))
+        line_renderer.render_lines(
+            ['ACTIVITIES'],
+        )
+
+        activities = self.state.activities.get_activities()
+        lines = []
+        for creature, activity in activities.items():
+            lines.append(
+                '  %s ~ %s' % (creature.get_shortname(), activity),
+            )
+        lines.sort()
+        line_renderer.render_lines(lines)
 
     def get_jobs_content(self):
         jobs = self.state.jobs.get_jobs()

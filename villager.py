@@ -32,8 +32,10 @@ class Villager(Creature):
 
         job = self.get_nullable_job()
         if job is not None:
+            self._log_activity(job.get_job_name().lower())
             job.tick()
         else:
+            self._log_activity('idle')
             self._random_walk()
 
     def render(self) -> CharMap:

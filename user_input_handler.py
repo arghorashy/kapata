@@ -12,6 +12,7 @@ WORK_TOKEN = object()
 class AppMode(Enum):
     RESOURCES = 1
     JOBS = 2
+    ACTIVITIES = 3
 
 class ThreadSafeSignal:
     def __init__(self):
@@ -73,6 +74,8 @@ class UserInputHandler(threading.Thread):
             self.current_mode = AppMode.RESOURCES
         elif cmd == 'show jobs':
             self.current_mode = AppMode.JOBS
+        elif cmd == 'show activities':
+            self.current_mode = AppMode.ACTIVITIES
         elif cmd == 'q' or cmd == 'quit':
             # Move cursor all the way down and to the left before killing.
             sys.stdout.write(u"\u001b[%dD" % 1000) # left

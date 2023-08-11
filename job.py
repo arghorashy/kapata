@@ -59,7 +59,7 @@ class JobBase:
         raise Exception('tick() not implemented.')
     
     def get_job_name(self) -> str:
-        raise Exception('tick() not implemented.')
+        raise Exception('get_job_name() not implemented.')
     
     def get_assignee(self) -> Villager | None:
         return self._villager

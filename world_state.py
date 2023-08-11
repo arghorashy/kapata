@@ -1,5 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
-from __future__ import annotations 
+from __future__ import annotations
+from activity_tracker import ActivityTracker 
 from id_generator import IDGenerator
 from job import JobBase
 from job_ledger import build_job_ledger_apis
@@ -27,6 +28,7 @@ class State:
         self.map = WorldMap()
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
+        self.activities = ActivityTracker()
         
         self.user_input = UserInputHandler()
         self.user_input.start()

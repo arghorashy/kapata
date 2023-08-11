@@ -13,15 +13,17 @@ class Sheep(Creature):
         self._sheering_progress = 0
 
     def get_shortname(self) -> str:
-        return "V{}".format(str(self.get_id()))
+        return "S{}".format(str(self.get_id()))
 
     def _vibe(self, _busy: bool):
         jobs = self._state.jobs
         if jobs.is_job_target(self):
+            self._log_activity('waiting')
             # being targeted by job, so stop growing and stop moving
             return
         if self._wool < 99:
             self._wool += 0.5
+        self._log_activity('idle')
         self._random_walk()
 
     def sheer(self):
