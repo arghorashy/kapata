@@ -1,9 +1,12 @@
 from fire import Fire, FireStatus
-from job import JobBase
+from job import JobBase, JobPriority
 from utils import are_coords_equal, nonethrows
 
 
 class BuildFireJob(JobBase):
+    def __init__(self, **kwargs):
+        super().__init__(priority=JobPriority.HI, **kwargs)
+        
     def tick(self):
         villager = nonethrows(self._villager)
         fire = nonethrows(self._target_item)

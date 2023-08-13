@@ -1,5 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
+from enum import Enum
 from typing import TYPE_CHECKING
 from job_ledger import JobLedgerAPI
 from map_item_base import MapItemBase
@@ -9,6 +10,12 @@ from villager import Villager
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from world_state import State
+
+
+class JobPriority(Enum):
+    LO = 1
+    MID = 2
+    HI = 3
 
 
 class JobBase:
@@ -28,12 +35,14 @@ class JobBase:
     def __init__(
             self, 
             state: State,
+            priority: JobPriority,
             target_item: MapItemBase | None = None,
             # Useful if you only want one instance of this job
             # to exist at a time.
             exclude_target_from_hash = False,
         ):
         self._state = state
+        self._priority = priority
         self._target_item: MapItemBase | None = target_item
         self._villager: Villager | None = None
         self._exclude_target_from_hash = exclude_target_from_hash

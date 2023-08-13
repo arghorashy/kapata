@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from fire import Fire, FireStatus
-from job import JobBase
+from job import JobBase, JobPriority
 from map_item_selectors import get_map_items_by_type
 from resource_storage import ResourceStorage, ResourceType
 from utils import are_coords_equal, nonethrows
@@ -14,8 +14,12 @@ if TYPE_CHECKING:
 
 
 class CookMealJob(JobBase):
-    def __init__(self, state: State): 
-        super().__init__(state, exclude_target_from_hash=True)
+    def __init__(self, **kwargs): 
+        super().__init__(
+            priority=JobPriority.HI, 
+            exclude_target_from_hash=True, 
+            **kwargs,
+        )
         self._complete = 0
         self._food: ResourceStorage = ResourceStorage()
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from sheep import Sheep
-from job import JobBase
+from job import JobBase, JobPriority
 from utils import are_coords_adjacent, nonethrows
 
 # Needed to avoid circular dependencies due to type hints.
@@ -11,6 +11,9 @@ if TYPE_CHECKING:
 
 
 class ShearSheepJob(JobBase):
+    def __init__(self, **kwargs):
+        super().__init__(priority=JobPriority.LO, **kwargs)
+
     def tick(self):
         villager = nonethrows(self._villager)
         sheep = nonethrows(self._target_item)

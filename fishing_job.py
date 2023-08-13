@@ -1,11 +1,14 @@
 from fire import Fire, FireStatus
-from job import JobBase
+from job import JobBase, JobPriority
 from position_selectors import get_closest_water_position
 from resource_storage import ResourceType
 from utils import are_coords_adjacent, calc_success_by_percentage, nonethrows
 
 
 class FishingJob(JobBase):
+    def __init__(self, **kwargs):
+        super().__init__(priority=JobPriority.HI, **kwargs)
+
     def tick(self):
         storage = self._state.storage
         villager = nonethrows(self._villager)
