@@ -25,7 +25,7 @@ class CutTreeJob(JobBase):
             closest_tree = get_closest_map_item(villager.get_loc(), list(trees))
             self._target_item = closest_tree
         else:
-            self.remove
+            self.remove()
 
     def tick(self):
         villager = nonethrows(self._villager)
