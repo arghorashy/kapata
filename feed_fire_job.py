@@ -19,7 +19,7 @@ class FeedFireJob(JobBase):
         fire = nonethrows(self._target_item)
         assert(isinstance(fire, Fire))
         villager.walk_towards(fire.get_loc())
-        if not are_coords_equal(villager.get_loc(), fire.get_loc()):
+        if not fire.is_adjacent_or_closer(villager.get_loc()):
             return
         fire.feed_fire()
         self.remove()

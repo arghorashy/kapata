@@ -18,7 +18,7 @@ class ShearSheepJob(JobBase):
         villager = nonethrows(self._villager)
         sheep = nonethrows(self._target_item)
         assert(isinstance(sheep, Sheep))
-        if not are_coords_adjacent(villager.get_loc(), sheep.get_loc()):
+        if not sheep.is_adjacent_or_closer(villager.get_loc()):
             villager.walk_towards(sheep.get_loc())
             return
         sheep.sheer()

@@ -19,7 +19,7 @@ class HaulOnceJob(JobBase):
         b = nonethrows(self._target_item)
         assert(isinstance(b, House))
         villager.walk_towards(b.get_loc())
-        if not are_coords_adjacent(villager.get_loc(), b.get_loc()):
+        if not b.is_adjacent_or_closer(villager.get_loc()):
             return
 
         if storage.get_amount(self._resource) >= 10:

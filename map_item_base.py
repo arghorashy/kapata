@@ -28,6 +28,15 @@ class MapItemBase:
     def is_static(self) -> bool:
         return self._is_static
     
+    def is_adjacent_or_closer(self, other: Coords) -> bool: # type: ignore
+        footprint = self.render()
+        width, height = len(footprint[0]), len(footprint)
+        x0, y0 = self._loc
+        x1, y1 = x0 + width - 1, y0 + height - 1
+        in_x_range = other[0] >= x0 - 1 and other[0] <= x1 + 1
+        in_y_range = other[1] >= y0 - 1 and other[1] <= y1 + 1
+        return in_x_range and in_y_range
+    
     def die(self):
         self._token.unlisten()
         self._state.remove_map_item(self._id)

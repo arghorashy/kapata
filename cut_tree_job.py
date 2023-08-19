@@ -31,8 +31,8 @@ class CutTreeJob(JobBase):
         villager = nonethrows(self._villager)
         tree = nonethrows(self._target_item)
         assert(isinstance(tree, Tree))
-        villager.walk_towards(tree.get_loc())
-        if not are_coords_equal(villager.get_loc(), tree.get_loc()):
+        if not tree.is_adjacent_or_closer(villager.get_loc()):
+            villager.walk_towards(tree.get_loc())
             return
         tree.cut()
         if tree.get_status() == TreeStatus.NON_EXISTENT:
