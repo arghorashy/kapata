@@ -1,4 +1,6 @@
 from enum import Enum
+
+from colorist import ColorRGB
 from custom_logging import debug_log
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
@@ -86,8 +88,16 @@ class House(MapItemBase):
         return self._status
 
     def render(self) -> CharMap:
-        return [
+        shape = [
             ['H', '-', '+'],
             ['|', ' ', '|'],
             ['+', '-', 'H'],
         ]
+        in_construction = self._status == BuildingStatus.CONSTRUCTION
+        colour = ColorRGB(128, 128, 128) if in_construction else ColorRGB(255, 255, 255)
+        for jj in range(0, len(shape)):
+            row = shape[jj]
+            for ii in range(0, len(row)):
+                char = row[ii]
+                shape[jj][ii] = f"{colour}{char}{colour.OFF}"
+        return shape
