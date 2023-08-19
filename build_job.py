@@ -16,8 +16,8 @@ class BuildJob(JobBase):
         villager = nonethrows(self._villager)
         building = nonethrows(self._target_item)
         assert(isinstance(building, House))
-        villager.walk_towards(building.get_loc())
         if not building.is_adjacent_or_closer(villager.get_loc()):
+            villager.walk_towards(building.get_loc())
             return
         if not building.can_build(0.5):
             self.remove()

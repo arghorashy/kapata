@@ -40,8 +40,8 @@ class CookMealJob(JobBase):
             return
         fire = nonethrows(self._target_item)
         assert(isinstance(fire, Fire))
-        villager.walk_towards(fire.get_loc())
         if not fire.is_adjacent_or_closer(villager.get_loc()):
+            villager.walk_towards(fire.get_loc())
             return
         if self._food.get_amount(ResourceType.FISH) < 1:
             self._food.take_from(storage, ResourceType.FISH, 1)
