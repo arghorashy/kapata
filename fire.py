@@ -60,7 +60,7 @@ class Fire(MapItemBase):
             ]
         elif self._status == FireStatus.BURNING:
             percent = min(5, self._wood) / 5
-            colour = ColorRGB(round(255 * percent), 0, 0)
+            colour = ColorRGB(max(round(255 * percent), 0), 0, 0)
             F = f"{colour}F{colour.OFF}"
             return [
                 [F]
