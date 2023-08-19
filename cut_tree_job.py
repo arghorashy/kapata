@@ -25,7 +25,7 @@ class CutTreeJob(JobBase):
             closest_tree = get_closest_map_item(villager.get_loc(), list(trees))
             self._target_item = closest_tree
         else:
-            CutTreeJob.get_job_ledger_api().remove_job(self)
+            self.remove
 
     def tick(self):
         villager = nonethrows(self._villager)
@@ -36,7 +36,7 @@ class CutTreeJob(JobBase):
             return
         tree.cut()
         if tree.get_status() == TreeStatus.NON_EXISTENT:
-            CutTreeJob.get_job_ledger_api().remove_job(self)
+            self.remove()
 
     def get_job_name(self) -> str:
         return "Cutting Tree"

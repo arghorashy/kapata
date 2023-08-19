@@ -49,7 +49,7 @@ class CookMealJob(JobBase):
         if self._complete < 100:
             return
         storage.increment_resource(ResourceType.SIMPLE_MEAL, 1)
-        CookMealJob.get_job_ledger_api().remove_job(self)
+        self.remove()
 
     def get_job_name(self) -> str:
         return "Cooking"

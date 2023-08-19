@@ -23,7 +23,7 @@ class ShearSheepJob(JobBase):
             return
         sheep.sheer()
         if sheep.get_wool() == 0:
-            ShearSheepJob.get_job_ledger_api().remove_job(self)
+            self.remove()
 
     def get_job_name(self) -> str:
         return "Shearing Sheep"

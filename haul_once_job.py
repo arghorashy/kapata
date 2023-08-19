@@ -25,7 +25,7 @@ class HaulOnceJob(JobBase):
         if storage.get_amount(self._resource) >= 10:
             storage.increment_resource(self._resource, -10)
             b.drop_off_matls(self._resource, 10)
-        HaulOnceJob.get_job_ledger_api().remove_job(self)
+        self.remove()
         
     def get_job_name(self) -> str:
         return "Hauling " + ResourceNames[self._resource].capitalize()

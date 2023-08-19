@@ -72,6 +72,9 @@ class JobBase:
     
     def get_assignee(self) -> Villager | None:
         return self._villager
+    
+    def remove(self):
+        JobBase.get_job_ledger_api().remove_job(self)
 
     def __repr__(self):
         return '~'.join(self._repr())

@@ -22,7 +22,7 @@ class FeedFireJob(JobBase):
         if not are_coords_equal(villager.get_loc(), fire.get_loc()):
             return
         fire.feed_fire()
-        FeedFireJob.get_job_ledger_api().remove_job(self)
+        self.remove()
 
     def get_job_name(self) -> str:
         return "Feeding Fire"

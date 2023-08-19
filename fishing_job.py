@@ -17,7 +17,7 @@ class FishingJob(JobBase):
         if are_coords_adjacent(villager_loc, water_pos):
             if calc_success_by_percentage(0.1):
                 storage.increment_resource(ResourceType.FISH, 1)
-                FishingJob.get_job_ledger_api().remove_job(self)
+                self.remove()
         villager.walk_towards(water_pos)
 
 

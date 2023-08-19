@@ -20,10 +20,11 @@ class BuildJob(JobBase):
         if not are_coords_equal(villager.get_loc(), building.get_loc()):
             return
         if not building.can_build(0.5):
-            BuildJob.get_job_ledger_api().remove_job(self)
+            self.remove()
+            return
         building.build(0.5)
         if building.get_status() == BuildingStatus.BUILT:
-            BuildJob.get_job_ledger_api().remove_job(self)
+            self.remove()
             
 
     def get_job_name(self) -> str:
