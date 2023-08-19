@@ -4,6 +4,8 @@ from cut_tree_job import CutTreeJob
 from feed_fire_job import FeedFireJob
 from fire import Fire
 from fishing_job import FishingJob
+from get_building_jobs import get_building_jobs
+from house import House
 from map_item_selectors import get_map_items_by_type
 from villager_selectors import get_idle_villagers
 from resource_storage import ResourceType
@@ -31,6 +33,7 @@ class Mastermind:
         self._maybe_fish()
         self._maybe_cook_simple_meal()
         self._maybe_shear_sheep()
+        self._maybe_add_building_jobs()
         
     def _maybe_add_cut_wood_jobs(self):
         state = self._state
@@ -99,6 +102,14 @@ class Mastermind:
         for sheep in sheeps.values():
             if sheep.get_wool() > 90:
                 state.jobs.add_job(ShearSheepJob(state=state, target_item=sheep))
+
+    def _maybe_add_building_jobs(self):
+        state = self._state
+        buildings = get_map_items_by_type(state, House)
+        for b in buildings.values():
+            jobs = get_building_jobs(state, b)
+            for job in jobs:
+                state.jobs.add_job(job)
 
 
     ###################################

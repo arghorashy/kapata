@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
-from activity_tracker import ActivityTracker 
+from activity_tracker import ActivityTracker
+from house import House 
 from id_generator import IDGenerator
 from job import JobBase
 from job_ledger import build_job_ledger_apis
@@ -43,6 +44,8 @@ class State:
 
         Sheep(self, 12, 12)
         Sheep(self, 16, 10)
+
+        House(self, 8, 13)
 
         # The idea here is that there is a diagonal line delineating the start
         # of the forest. And then above that line, the forest gets thicker and

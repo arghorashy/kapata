@@ -5,7 +5,6 @@ import signal
 import sys
 from get_key_press import SpecialKeyNames, get_key_press
 from enum import Enum
-
 from mode_state import AppMode, ModeState
 
 WORK_TOKEN = object()

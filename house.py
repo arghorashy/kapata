@@ -1,5 +1,7 @@
 from enum import Enum
+from custom_logging import debug_log
 from map_item_base import MapItemBase
+from resource_storage import ResourceType
 from utils import CharMap
 
 
@@ -8,7 +10,18 @@ class BuildingStatus(Enum):
     BUILT = 2
 
 
-WOOD_PER_PERCENT = 3
+CONSTRUCTION_MATLS_PER_PERCENT: dict[ResourceType, int] = {
+    ResourceType.WOOD: 3
+}
+
+# The material for the next 10% of the construction progress is
+# considered urgent.
+URGENT_PERCENT = 10
+
+
+class MaterialNeedScope(Enum):
+    TOTAL = 1
+    URGENT = 2
 
 
 class House(MapItemBase):
@@ -16,8 +29,61 @@ class House(MapItemBase):
         super().__init__(state, x, y, is_static=True)
 
         self._status = BuildingStatus.CONSTRUCTION
-        self._construction_wood = 0
         self._construction_progress = 0
+
+        self._construction_matls: dict[ResourceType, float] = {}
+        for resource in CONSTRUCTION_MATLS_PER_PERCENT:
+            self._construction_matls[resource] = 0
+
+    def get_matls_for_construction(self, scope: MaterialNeedScope) -> dict[ResourceType, int] | None:
+        needed = {}
+        progress = self._construction_progress
+        percents = 100 - progress
+        if scope == MaterialNeedScope.URGENT:
+            percents = min(URGENT_PERCENT, percents)
+        all_0s = True
+        for resource in self._construction_matls.keys():
+            amt = percents * CONSTRUCTION_MATLS_PER_PERCENT[resource]
+            if amt != 0:
+                needed[resource] = amt
+                all_0s = False
+        if all_0s:
+            return None
+        return needed
+
+    def can_build(self, progress: float):
+        debug_log(self._construction_matls)
+        for resource in self._construction_matls.keys():
+            per_percent = CONSTRUCTION_MATLS_PER_PERCENT[resource]
+            needed_for_progress = progress * per_percent
+            onsite = self._construction_matls[resource]
+            lacking_for_progress = needed_for_progress - onsite
+            debug_log({
+                "per_percent": per_percent,
+                "needed_for_progress": needed_for_progress,
+                "onsite": onsite,
+                "lacking_for_progress": lacking_for_progress,
+            })
+            if lacking_for_progress > 0:
+                return False
+        return True
+    
+    def drop_off_matls(self, resource, amt):
+        self._construction_matls[resource] += amt
+
+    def build(self, progress: float):
+        if not self.can_build(progress):
+            return
+        for resource in self._construction_matls.keys():
+            per_percent = CONSTRUCTION_MATLS_PER_PERCENT[resource]
+            needed_for_progress = progress * per_percent
+            self._construction_matls[resource] -= needed_for_progress
+        self._construction_progress += progress
+        if self._construction_progress >= 100:
+            self._status = BuildingStatus.BUILT
+
+    def get_status(self) -> BuildingStatus:
+        return self._status
 
     def render(self) -> CharMap:
         return [
