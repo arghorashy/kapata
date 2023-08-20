@@ -5,7 +5,7 @@ from position_selectors import get_closest_water_position, get_valid_positions
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap, are_coords_adjacent, get_closest_map_item, get_direction, nonethrows, add_coords, Coords
-from world_clock import MINS_IN_DAY
+from world_clock import MINS_IN_DAY, MINS_IN_HOUR
 
 
 class Creature(MapItemBase):
@@ -37,8 +37,8 @@ class Creature(MapItemBase):
                 self._sleepiness += 50 / MINS_IN_DAY
 
     def __vibe(self):
-        self._thirst += 5 * random.uniform(0, 1)
-        self._hunger += 1 * random.uniform(0, 1)
+        self._thirst += 1 * random.uniform(0, 1) / MINS_IN_HOUR * 4
+        self._hunger += 1 * random.uniform(0, 1) / MINS_IN_HOUR * 12
         self._update_sleepiness()
 
         food_avail = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL) > 0
