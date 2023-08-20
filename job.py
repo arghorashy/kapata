@@ -36,12 +36,15 @@ class JobBase:
             self, 
             state: State,
             priority: JobPriority,
+            # Typical duration for a skill of 5
+            total_duration_mins: int | None = None,
             target_item: MapItemBase | None = None,
             # Useful if you only want one instance of this job
             # to exist at a time.
             exclude_target_from_hash = False,
         ):
         self._state = state
+        self._total_duration_mins = total_duration_mins
         self._priority = priority
         self._target_item: MapItemBase | None = target_item
         self._villager: Villager | None = None
@@ -66,6 +69,9 @@ class JobBase:
     
     def tick(self):
         raise Exception('tick() not implemented.')
+    
+    def get_percent_progress_per_tick(self) -> float:
+        return 100 / nonethrows(self._total_duration_mins)
     
     def get_job_name(self) -> str:
         raise Exception('get_job_name() not implemented.')

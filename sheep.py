@@ -26,9 +26,9 @@ class Sheep(Creature):
         self._log_activity('idle')
         self._random_walk()
 
-    def sheer(self):
+    def sheer(self, progress: float):
         if self._sheering_progress < 100:
-            self._sheering_progress += 5
+            self._sheering_progress += progress
         else:
             storage = self._state.storage
             storage.increment_resource(ResourceType.WOOL, 10)

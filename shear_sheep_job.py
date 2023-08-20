@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from sheep import Sheep
 from job import JobBase, JobPriority
-from utils import are_coords_adjacent, nonethrows
+from utils import nonethrows
+from world_clock import MINS_IN_HOUR
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -12,7 +13,11 @@ if TYPE_CHECKING:
 
 class ShearSheepJob(JobBase):
     def __init__(self, **kwargs):
-        super().__init__(priority=JobPriority.LO, **kwargs)
+        super().__init__(
+            total_duration_mins=MINS_IN_HOUR,
+            priority=JobPriority.LO, 
+            **kwargs,
+        )
 
     def tick(self):
         villager = nonethrows(self._villager)
@@ -21,7 +26,7 @@ class ShearSheepJob(JobBase):
         if not sheep.is_adjacent_or_closer(villager.get_loc()):
             villager.walk_towards(sheep.get_loc())
             return
-        sheep.sheer()
+        sheep.sheer(self.get_percent_progress_per_tick())
         if sheep.get_wool() == 0:
             self.remove()
 

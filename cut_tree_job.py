@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from tree import Tree, TreeStatus
 from tree_selectors import get_trees_without_cut_jobs
-from utils import are_coords_equal, get_closest_map_item, nonethrows
+from utils import get_closest_map_item, nonethrows
 from villager import Villager
 from job import JobBase, JobPriority
+from world_clock import MINS_IN_HOUR
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -14,7 +15,11 @@ if TYPE_CHECKING:
 
 class CutTreeJob(JobBase):
     def __init__(self, **kwargs):
-        super().__init__(priority=JobPriority.MID, **kwargs)
+        super().__init__(
+            total_duration_mins=MINS_IN_HOUR * 6,
+            priority=JobPriority.MID, 
+            **kwargs,
+        )
 
     def update_job_for_assignment(self, villager: Villager):
         super().update_job_for_assignment(villager)
@@ -34,7 +39,7 @@ class CutTreeJob(JobBase):
         if not tree.is_adjacent_or_closer(villager.get_loc()):
             villager.walk_towards(tree.get_loc())
             return
-        tree.cut()
+        tree.cut(self.get_percent_progress_per_tick())
         if tree.get_status() == TreeStatus.NON_EXISTENT:
             self.remove()
 

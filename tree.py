@@ -17,8 +17,8 @@ class Tree(MapItemBase):
         self._status = TreeStatus.GROWING
         self._hitpoints = 100
 
-    def cut(self):
-        self._hitpoints -= 10
+    def cut(self, progress_percentage: float):
+        self._hitpoints -= progress_percentage
         if self._hitpoints > 0:
             return
         self._state.storage.increment_resource(ResourceType.WOOD, 50)

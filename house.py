@@ -1,7 +1,5 @@
 from enum import Enum
-
 from colorist import ColorRGB
-from custom_logging import debug_log
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap
@@ -54,18 +52,11 @@ class House(MapItemBase):
         return needed
 
     def can_build(self, progress: float):
-        debug_log(self._construction_matls)
         for resource in self._construction_matls.keys():
             per_percent = CONSTRUCTION_MATLS_PER_PERCENT[resource]
             needed_for_progress = progress * per_percent
             onsite = self._construction_matls[resource]
             lacking_for_progress = needed_for_progress - onsite
-            debug_log({
-                "per_percent": per_percent,
-                "needed_for_progress": needed_for_progress,
-                "onsite": onsite,
-                "lacking_for_progress": lacking_for_progress,
-            })
             if lacking_for_progress > 0:
                 return False
         return True

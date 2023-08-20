@@ -5,22 +5,19 @@ from fire import Fire, FireStatus
 from job import JobBase, JobPriority
 from map_item_selectors import get_map_items_by_type
 from resource_storage import ResourceStorage, ResourceType
-from utils import are_coords_equal, nonethrows
+from utils import nonethrows
 from villager import Villager
-
-# Needed to avoid circular dependencies due to type hints.
-if TYPE_CHECKING:
-    from world_state import State
 
 
 class CookMealJob(JobBase):
     def __init__(self, **kwargs): 
         super().__init__(
+            total_duration_mins=15,
             priority=JobPriority.HI, 
             exclude_target_from_hash=True, 
             **kwargs,
         )
-        self._complete = 0
+        self._progress = 0
         self._food: ResourceStorage = ResourceStorage()
 
     def update_job_for_assignment(self, villager: Villager):
@@ -45,8 +42,8 @@ class CookMealJob(JobBase):
             return
         if self._food.get_amount(ResourceType.FISH) < 1:
             self._food.take_from(storage, ResourceType.FISH, 1)
-        self._complete += 10
-        if self._complete < 100:
+        self._progress += self.get_percent_progress_per_tick()
+        if self._progress < 100:
             return
         storage.increment_resource(ResourceType.SIMPLE_MEAL, 1)
         self.remove()

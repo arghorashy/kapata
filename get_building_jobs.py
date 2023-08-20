@@ -11,7 +11,7 @@ def get_building_jobs(s: State, b: House) -> list[JobBase]:
         return jobs
     
     if b.can_build(10):
-        jobs.append(BuildJob(s, JobPriority.MID, b))
+        jobs.append(BuildJob(state=s, priority=JobPriority.MID, target_item=b))
 
     haul_priority = JobPriority.MID
     matls = b.get_matls_for_construction(MaterialNeedScope.URGENT)

@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Mapping, TypeAlias, TypedDict
+from typing import Mapping, TypedDict
 
 
 class ResourceType(Enum):
