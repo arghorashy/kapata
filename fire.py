@@ -7,6 +7,7 @@ from emitter_token import EmitterTokenBase
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap
+from world_clock import MINS_IN_HOUR
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -15,6 +16,9 @@ if TYPE_CHECKING:
 class FireStatus(Enum):
     BUILDING = 1
     BURNING = 2
+
+# 20 kg of wood should last about 8 hours
+BURN_RATE = 20 / (MINS_IN_HOUR * 12)
 
 
 class Fire(MapItemBase):
@@ -29,8 +33,8 @@ class Fire(MapItemBase):
     def get_status(self) -> FireStatus:
         return self._status
 
-    def build(self):
-        self._construction_progress += 25
+    def build(self, progress: float):
+        self._construction_progress += progress
         if self._construction_progress < 100:
             return
         self._status = FireStatus.BURNING
@@ -39,17 +43,18 @@ class Fire(MapItemBase):
         )
 
     def feed_fire(self):
-        self._state.storage.increment_resource(ResourceType.WOOD, -5)
-        self._wood = 5  
+        wood_to_feed = min(20, self._state.storage.get_amount(ResourceType.WOOD))
+        self._state.storage.increment_resource(ResourceType.WOOD, -wood_to_feed)
+        self._wood = wood_to_feed 
 
     def can_be_fed_wood(self) -> bool:
         if self._state == FireStatus.BUILDING:
             return False
         wood = self._state.storage.get_amount(ResourceType.WOOD)
-        return self._wood < 2 and wood > 0
+        return self._wood < 10 and wood > 0
     
     def _burn_wood(self):
-        self._wood -= 0.1
+        self._wood -= BURN_RATE
         if self._wood <= 0:
             self.die()
 

@@ -10,7 +10,6 @@ class BuildFireJob(JobBase):
             priority=JobPriority.HI, 
             **kwargs,
         )
-        self._progress = 0
         
     def tick(self):
         villager = nonethrows(self._villager)
@@ -19,10 +18,7 @@ class BuildFireJob(JobBase):
         if not fire.is_adjacent_or_closer(villager.get_loc()):
             villager.walk_towards(fire.get_loc())
             return
-        self._progress += self.get_percent_progress_per_tick()
-        if self._progress < 100:
-            return
-        fire.build()
+        fire.build(self.get_percent_progress_per_tick())
         if not fire.get_status() == FireStatus.BUILDING:
             self.remove()
         
