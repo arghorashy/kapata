@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from house import BuildingStatus, House
 from utils import nonethrows
-from job import JobBase
+from job import JobBase, JobPriority
 from world_clock import MINS_IN_MONTH
 
 # Needed to avoid circular dependencies due to type hints.
@@ -15,6 +15,7 @@ class BuildJob(JobBase):
     def __init__(self, **kwargs): 
         super().__init__(
             total_duration_mins=MINS_IN_MONTH,
+            priority=JobPriority.CONSTRUCTING, 
             exclude_target_from_hash=True, 
             **kwargs,
         )

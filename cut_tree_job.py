@@ -17,7 +17,7 @@ class CutTreeJob(JobBase):
     def __init__(self, **kwargs):
         super().__init__(
             total_duration_mins=MINS_IN_HOUR * 6,
-            priority=JobPriority.MID, 
+            priority=JobPriority.WOOD_CHOPPING, 
             **kwargs,
         )
 

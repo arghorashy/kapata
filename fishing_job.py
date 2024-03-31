@@ -7,7 +7,7 @@ from utils import are_coords_adjacent, calc_success_by_percentage, nonethrows
 
 class FishingJob(JobBase):
     def __init__(self, **kwargs):
-        super().__init__(priority=JobPriority.HI, **kwargs)
+        super().__init__(priority=JobPriority.HUNTING, **kwargs)
 
     def tick(self):
         storage = self._state.storage

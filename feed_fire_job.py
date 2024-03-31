@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 class FeedFireJob(JobBase):
     def __init__(self, **kwargs):
-        super().__init__(priority=JobPriority.HI, **kwargs)
+        super().__init__(priority=JobPriority.FIRE_TENDING, **kwargs)
 
     def tick(self):
         villager = nonethrows(self._villager)

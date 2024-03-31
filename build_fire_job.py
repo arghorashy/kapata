@@ -7,7 +7,7 @@ class BuildFireJob(JobBase):
     def __init__(self, **kwargs):
         super().__init__(
             total_duration_mins=15,
-            priority=JobPriority.HI, 
+            priority=JobPriority.FIRE_TENDING, 
             **kwargs,
         )
         

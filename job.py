@@ -1,6 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
-from enum import Enum
+from enum import IntEnum, auto
 from typing import TYPE_CHECKING
 from job_ledger import JobLedgerAPI
 from map_item_base import MapItemBase
@@ -12,10 +12,17 @@ if TYPE_CHECKING:
     from world_state import State
 
 
-class JobPriority(Enum):
-    LO = 1
-    MID = 2
-    HI = 3
+class JobPriority(IntEnum):
+    FIRE_TENDING = auto()
+    URGENT_HAULING = auto()
+    COOKING = auto()
+    HUNTING = auto()
+    IMPORTANT_HAULING = auto()
+    ANIMAL_TENDING = auto()
+    CONSTRUCTING = auto()
+    WOOD_CHOPPING = auto()
+    BUSY_WORK = auto()
+
 
 
 class JobBase:
@@ -35,7 +42,8 @@ class JobBase:
     def __init__(
             self, 
             state: State,
-            priority: JobPriority,
+            # lower is higher priority
+            priority: JobPriority, 
             # Typical duration for a skill of 5
             total_duration_mins: int | None = None,
             target_item: MapItemBase | None = None,

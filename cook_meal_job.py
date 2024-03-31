@@ -13,7 +13,7 @@ class CookMealJob(JobBase):
     def __init__(self, **kwargs): 
         super().__init__(
             total_duration_mins=15,
-            priority=JobPriority.HI, 
+            priority=JobPriority.COOKING, 
             exclude_target_from_hash=True, 
             **kwargs,
         )

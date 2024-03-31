@@ -15,7 +15,7 @@ class ShearSheepJob(JobBase):
     def __init__(self, **kwargs):
         super().__init__(
             total_duration_mins=MINS_IN_HOUR,
-            priority=JobPriority.LO, 
+            priority=JobPriority.ANIMAL_TENDING, 
             **kwargs,
         )
 
