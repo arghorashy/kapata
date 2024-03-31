@@ -17,8 +17,14 @@ class _JobLedger:
 
 # This API is only for reading and for adding new jobs.
 class _JobLedgerRestrictedAPI:
-    def __init__(self, job_ledger: _JobLedger):
+    def __init__(self, job_ledger: _JobLedger, api: _JobLedgerAPI):
         self._job_ledger = job_ledger
+        self._api = api
+
+    def clear_unassigned_jobs(self):
+        jobs = list(self.get_unassigned_jobs())
+        for job in jobs:
+            self._api.remove_job(job)
 
     def add_job(self, job: JobBase):
         if not self.has_job(job):
@@ -68,7 +74,7 @@ class _JobLedgerRestrictedAPI:
 # Only Job objects should have access to this API
 class _JobLedgerAPI(_JobLedgerRestrictedAPI):
     def __init__(self, job_ledger: _JobLedger):
-        super().__init__(job_ledger)
+        super().__init__(job_ledger, self)
 
     def assign_job(self, villager: Villager, job: JobBase | None):
         current_job = self.get_job_by_villager(villager)
@@ -118,7 +124,8 @@ JobLedgerAPI: TypeAlias = _JobLedgerAPI
 
 def build_job_ledger_apis() -> Tuple[_JobLedgerRestrictedAPI, _JobLedgerAPI]:
     job_ledger = _JobLedger()
-    return (_JobLedgerRestrictedAPI(job_ledger), _JobLedgerAPI(job_ledger))
+    api = _JobLedgerAPI(job_ledger)
+    return (_JobLedgerRestrictedAPI(job_ledger, api), api)
 
 
 

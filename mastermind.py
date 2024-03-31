@@ -2,7 +2,7 @@ from build_fire_job import BuildFireJob
 from cook_meal_job import CookMealJob
 from cut_tree_job import CutTreeJob
 from feed_fire_job import FeedFireJob
-from fire import Fire
+from fire import Fire, FireStatus
 from fishing_job import FishingJob
 from get_building_jobs import get_building_jobs
 from house import House
@@ -20,8 +20,19 @@ class Mastermind:
         self._state.clock.on_tick(self._plan)
 
     def _plan(self):
+        self._state.jobs.clear_unassigned_jobs()
+        self._plan_job_sites()
         self._plan_jobs()
         self._plan_job_assignments()
+
+    def _plan_job_sites(self):
+        self._maybe_add_fire()
+
+    def _maybe_add_fire(self):
+        wood = self._state.storage.get_amount(ResourceType.WOOD)
+        fires = get_map_items_by_type(self._state, Fire)
+        if wood > 5 and len(fires) == 0:
+            fire = Fire(self._state, 15, 15)
 
     ###################################
     # Job Planning Logic
@@ -29,6 +40,7 @@ class Mastermind:
     def _plan_jobs(self):
         self._maybe_add_cut_wood_jobs()
         self._maybe_add_fire()
+        self._maybe_build_fire()
         self._maybe_feed_fire()
         self._maybe_fish()
         self._maybe_cook_simple_meal()
@@ -48,14 +60,14 @@ class Mastermind:
         if jobs_to_add == 0:
             return
         
-    def _maybe_add_fire(self):
-        wood = self._state.storage.get_amount(ResourceType.WOOD)
-        fires = get_map_items_by_type(self._state, Fire)
-        if wood > 5 and len(fires) == 0:
-            fire = Fire(self._state, 15, 15)
-            self._state.jobs.add_job(
-                BuildFireJob(state=self._state, target_item=fire),
-            )
+    def _maybe_build_fire(self):
+        state = self._state
+        fires = get_map_items_by_type(self._state, Fire).values()
+        for fire in fires:
+            if fire.get_status() == FireStatus.BUILDING:
+                state.jobs.add_job(
+                    BuildFireJob(state=self._state, target_item=fire),
+                )
 
     def _maybe_feed_fire(self):
         state = self._state
