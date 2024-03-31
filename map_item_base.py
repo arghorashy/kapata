@@ -40,7 +40,7 @@ class MapItemBase:
     def die(self):
         self._token.unlisten()
         self._state.remove_map_item(self._id)
-        if self is None:
+        if self is not None:
             del self
     
     def render(self) -> CharMap:

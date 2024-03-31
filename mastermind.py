@@ -95,6 +95,9 @@ class Mastermind:
 
     def _maybe_cook_simple_meal(self):
         state = self._state
+        fires = get_map_items_by_type(state, Fire).values()
+        if len(fires) == 0:
+            return
         jobs = state.jobs
         meals = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL)
         villagers = get_map_items_by_type(state, Villager)
@@ -103,9 +106,7 @@ class Mastermind:
             cooking_jobs = list(filter(
                 lambda job: isinstance(job, CookMealJob), jobs.get_jobs(),
             ))
-            target_jobs = max(1, round(shortfall / len(villagers)))
-            jobs_to_add = target_jobs - len(cooking_jobs)
-            for ii in range(0, jobs_to_add):
+            if len(cooking_jobs) == 0:
                 state.jobs.add_job(CookMealJob(state=state))
 
     def _maybe_shear_sheep(self):

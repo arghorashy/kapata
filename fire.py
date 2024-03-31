@@ -48,7 +48,7 @@ class Fire(MapItemBase):
         self._wood = wood_to_feed 
 
     def can_be_fed_wood(self) -> bool:
-        if self._state == FireStatus.BUILDING:
+        if self._status == FireStatus.BUILDING:
             return False
         wood = self._state.storage.get_amount(ResourceType.WOOD)
         return self._wood < 10 and wood > 0
