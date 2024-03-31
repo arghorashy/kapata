@@ -178,6 +178,7 @@ class Renderer:
 
     def get_jobs_content(self):
         jobs = self.state.jobs.get_jobs()
+        jobs.sort(key=lambda job: job._priority)
         job_infos = []
         for job in jobs:
             assignee = job.get_assignee()
@@ -188,8 +189,6 @@ class Renderer:
                 'name': job.get_job_name(),
                 'assignee': assignee_str,
             })
-        job_infos.sort(key = lambda job: job['name'], reverse=True)
-        job_infos.sort(key = lambda job: job['assignee'], reverse=True)
 
         job_strs = []
         for job in job_infos:
