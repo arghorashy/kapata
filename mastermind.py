@@ -132,8 +132,11 @@ class Mastermind:
         state = self._state
         villagers = get_idle_villagers(self._state)
         jobs = state.jobs.get_unassigned_jobs()
-        list(jobs).sort(key=lambda job: int(job._priority), reverse=True)
+        jobs = list(jobs)
+        jobs.sort(key=lambda job: int(job._priority), reverse=True)
         for villager in villagers:
+            if villager._is_asleep:
+                continue
             if len(jobs) > 0:
                 job = jobs.pop()
                 job.assign(villager)

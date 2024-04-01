@@ -125,6 +125,7 @@ class Creature(MapItemBase):
         if fire is not None and not are_coords_adjacent(self.get_loc(), fire.get_loc()):
             self.walk_towards(fire.get_loc())
         else:
+            self._on_sleep()
             self._log_activity('sleeping')
             self._is_asleep = True
 
@@ -133,3 +134,6 @@ class Creature(MapItemBase):
 
     def render(self) -> CharMap:
         raise NotImplementedError()
+
+    def _on_sleep(self) -> None:
+        pass

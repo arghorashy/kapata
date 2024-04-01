@@ -16,6 +16,9 @@ class Villager(Creature):
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
 
+    def unassign_job(self) -> None:
+        self._state.jobs.unassign_job_by_villager(self)
+
     def get_nullable_job(self) -> JobBase | None:
         jobs = self._state.jobs
         return jobs.get_job_by_villager(self)
@@ -42,3 +45,7 @@ class Villager(Creature):
         return [
             ['X']
         ]
+
+    def _on_sleep(self) -> None:
+        super()._on_sleep()
+        self.unassign_job()
