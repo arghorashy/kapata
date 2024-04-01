@@ -21,8 +21,10 @@ class _JobLedgerRestrictedAPI:
         self._job_ledger = job_ledger
         self._api = api
 
-    def clear_unassigned_jobs(self):
+    def clear_unassigned_jobs(self, *, only_disposable: bool = False):
         jobs = list(self.get_unassigned_jobs())
+        if only_disposable:
+            jobs = list(filter(lambda job: not job._not_disposable, jobs))
         for job in jobs:
             self._api.remove_job(job)
 

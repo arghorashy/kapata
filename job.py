@@ -50,6 +50,10 @@ class JobBase:
             # Useful if you only want one instance of this job
             # to exist at a time.
             exclude_target_from_hash = False,
+            # Most tasks are disposed of when unassigned, but some jobs like the
+            # cut_tree_job makes progress on a specific tree, so it shouldn't be
+            # dropped unless there is a strong reason to do so.
+            not_disposable = False,
         ):
         self._state = state
         self._total_duration_mins = total_duration_mins
@@ -57,6 +61,7 @@ class JobBase:
         self._target_item: MapItemBase | None = target_item
         self._villager: Villager | None = None
         self._exclude_target_from_hash = exclude_target_from_hash
+        self._not_disposable = not_disposable
 
     def assign(self, villager: Villager):
         JobBase.get_job_ledger_api().assign_job(villager, self)

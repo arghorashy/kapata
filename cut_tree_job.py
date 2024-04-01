@@ -16,8 +16,9 @@ if TYPE_CHECKING:
 class CutTreeJob(JobBase):
     def __init__(self, **kwargs):
         super().__init__(
-            total_duration_mins=MINS_IN_HOUR * 6,
-            priority=JobPriority.WOOD_CHOPPING, 
+            total_duration_mins=MINS_IN_HOUR * 4,
+            priority=JobPriority.WOOD_CHOPPING,
+            not_disposable=True,
             **kwargs,
         )
 
