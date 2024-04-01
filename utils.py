@@ -77,3 +77,22 @@ def get_closest_map_item(
 def calc_success_by_percentage(chance_of_success: float) -> bool:
     roll = random_uniform(0,1)
     return roll < chance_of_success
+
+def get_locs_n_spaces_away(coords: Coords, width: int, height: int, n: int):
+    locs = set()
+    x = coords[0]
+    y = coords[1]
+    # For an item represented by i's, the goal here is to capture the cells
+    # marked by X:
+    #
+    # xxxx
+    # xiix
+    # xiix
+    # xxxx
+    for ii in range(x - n, x + width + n):
+        locs.add((ii, y-n))
+        locs.add((ii, y+n))
+    for jj in range(y - n, y + height + n):
+        locs.add((x-n, jj))
+        locs.add((x+n, jj))
+    return locs

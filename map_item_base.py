@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from emitter_token import EmitterTokenBase
-from utils import CharMap, Coords
+from utils import CharMap, Coords, get_locs_n_spaces_away
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
@@ -62,20 +62,7 @@ class MapItemBase:
         (x,y) = self.get_loc()
         height = len(footprint)
         width = len(footprint[0])
-        locs = set()
-        # For an item represented by i's, the goal here is to capture the cells
-        # marked by X:
-        #
-        # xxxx
-        # xiix
-        # xiix
-        # xxxx
-        for ii in range(x - 1, x + width):
-            locs.add((ii, y-1))
-            locs.add((ii, y+1))
-        for jj in range(y - 1, y + height):
-            locs.add((x-1, jj))
-            locs.add((x+1, jj))
+        locs = get_locs_n_spaces_away(self.get_loc(), width, height, 1)
 
         map = self._state.map
         return list(filter(lambda loc: map.is_valid_loc(loc), list(locs)))
