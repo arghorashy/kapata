@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Mapping
 from typing import TypeVar
 from map_item_base import MapItemBase
+from utils import Coords
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:

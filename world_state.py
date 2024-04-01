@@ -12,7 +12,7 @@ from world_clock import Clock
 from world_map import WorldMap
 from villager import Villager
 from typing import TYPE_CHECKING, Mapping
-from tree import Tree
+from tree import Tree, TreeStatus
 from sheep import Sheep
 import random
 
@@ -55,7 +55,8 @@ class State:
             for jj in range(0, self.map.get_height()):
                 val = 0.75 * ii + 5 * jj
                 if val < 100 and random.uniform(0, 100) > val + 25:
-                    Tree(self, ii, jj)
+                    maturity = TreeStatus.IMMATURE if random.uniform(0, 100) > 90 else TreeStatus.MATURE
+                    Tree(self, ii, jj, maturity)
 
     def add_map_item(self, item: MapItemBase):
         self.map_items[item.get_id()] = item

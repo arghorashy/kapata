@@ -18,6 +18,7 @@ class MapItemBase:
         self._is_static = is_static
         self._token = EmitterTokenBase()
         self._state.add_map_item(self)
+        self._state.map.occupied_locs.update(self._get_occupied_locs())
 
     def get_id(self) -> int:
         return self._id
@@ -40,8 +41,45 @@ class MapItemBase:
     def die(self):
         self._token.unlisten()
         self._state.remove_map_item(self._id)
+        map = self._state.map
+        map.occupied_locs = map.occupied_locs - set(self._get_occupied_locs())
         if self is not None:
             del self
+
+    def _get_occupied_locs(self) -> list[Coords]:
+        footprint = self.render()
+        (x,y) = self.get_loc()
+        height = len(footprint)
+        width = len(footprint[0])
+        locs = []
+        for ii in range(0, width):
+            for jj in range(0, height):
+                locs.append((x + ii, y + jj))
+        return locs
+
+    def _get_adjacent_locs(self) -> list[Coords]:
+        footprint = self.render()
+        (x,y) = self.get_loc()
+        height = len(footprint)
+        width = len(footprint[0])
+        locs = set()
+        # For an item represented by i's, the goal here is to capture the cells
+        # marked by X:
+        #
+        # xxxx
+        # xiix
+        # xiix
+        # xxxx
+        for ii in range(x - 1, x + width):
+            locs.add((ii, y-1))
+            locs.add((ii, y+1))
+        for jj in range(y - 1, y + height):
+            locs.add((x-1, jj))
+            locs.add((x+1, jj))
+
+        map = self._state.map
+        return list(filter(lambda loc: map.is_valid_loc(loc), list(locs)))
+
     
     def render(self) -> CharMap:
         raise Exception('Not implemented.')

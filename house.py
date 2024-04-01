@@ -26,6 +26,7 @@ class MaterialNeedScope(Enum):
 
 class House(MapItemBase):
     def __init__(self, state, x, y):
+        self._status = BuildingStatus.CONSTRUCTION
         super().__init__(state, x, y, is_static=True)
 
         self._status = BuildingStatus.CONSTRUCTION

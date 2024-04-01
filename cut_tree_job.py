@@ -25,7 +25,7 @@ class CutTreeJob(JobBase):
         super().update_job_for_assignment(villager)
         if self._target_item != None:
             return
-        trees = get_trees_without_cut_jobs(self._state)
+        trees = get_trees_without_cut_jobs(self._state, TreeStatus.MATURE)
         if len(trees) > 0:
             closest_tree = get_closest_map_item(villager.get_loc(), list(trees))
             self._target_item = closest_tree
@@ -39,8 +39,8 @@ class CutTreeJob(JobBase):
         if not tree.is_adjacent_or_closer(villager.get_loc()):
             villager.walk_towards(tree.get_loc())
             return
-        tree.cut(self.get_percent_progress_per_tick())
-        if tree.get_status() == TreeStatus.NON_EXISTENT:
+        done = tree.cut(self.get_percent_progress_per_tick())
+        if done:
             self.remove()
 
     def get_job_name(self) -> str:
