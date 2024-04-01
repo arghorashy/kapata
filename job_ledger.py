@@ -21,7 +21,7 @@ class _JobLedgerRestrictedAPI:
         self._job_ledger = job_ledger
         self._api = api
 
-    def clear_unassigned_jobs(self, *, only_disposable: bool = False):
+    def delete_unassigned_jobs(self, *, only_disposable: bool = False):
         jobs = list(self.get_unassigned_jobs())
         if only_disposable:
             jobs = list(filter(lambda job: not job._not_disposable, jobs))
@@ -77,19 +77,8 @@ class _JobLedgerRestrictedAPI:
         assigned_jobs = self._job_ledger.assigned_jobs
         if id in assigned_jobs and assigned_jobs is not None:
             job = assigned_jobs[id]
-            self._unassign_job(nonethrows(job))
-
-    def _unassign_job(self, job: JobBase):
-        if job in self._job_ledger.assigned_jobs.values():
-            self._job_ledger.unassigned_jobs.add(job)
-            self._remove_job_from_assigned_tasks(job)
-
-    def _remove_job_from_assigned_tasks(self, job: JobBase):
-        if job in self._job_ledger.assigned_jobs.values():
-            self._job_ledger.assigned_jobs = {
-                key:val for key,
-                val in self._job_ledger.assigned_jobs.items() if val != job
-            }
+            if job is not None:
+                job.unassign()
 
 # This is a more general API that knows how to handle assignment
 # Only Job objects should have access to this API
@@ -105,7 +94,7 @@ class _JobLedgerAPI(_JobLedgerRestrictedAPI):
         self.unassign_job_by_villager(villager)
         if job is not None:
             # Make sure the job we are assigning isn't assigned to anyone
-            self._unassign_job(job)
+            self.unassign_job(job)
             # Move job from unassigned to assigned
             if job in self._job_ledger.unassigned_jobs:
                 self._job_ledger.unassigned_jobs.remove(job)
@@ -116,9 +105,22 @@ class _JobLedgerAPI(_JobLedgerRestrictedAPI):
             self._job_ledger.unassigned_jobs.remove(job)
         self._remove_job_from_assigned_tasks(job)
 
+    def unassign_job(self, job: JobBase):
+        if job in self._job_ledger.assigned_jobs.values():
+            self._job_ledger.unassigned_jobs.add(job)
+            self._remove_job_from_assigned_tasks(job)
+            job.update_job_for_unassignment()
+
     def _assign_job(self, villager: Villager, job: JobBase):
         id = villager.get_id()
         self._job_ledger.assigned_jobs[id] = job
+
+    def _remove_job_from_assigned_tasks(self, job: JobBase):
+        if job in self._job_ledger.assigned_jobs.values():
+            self._job_ledger.assigned_jobs = {
+                key:val for key,
+                val in self._job_ledger.assigned_jobs.items() if val != job
+            }
 
                          
 JobLedgerRestrictedAPI: TypeAlias = _JobLedgerRestrictedAPI

@@ -20,7 +20,7 @@ class Mastermind:
         self._state.clock.on_tick(self._plan)
 
     def _plan(self):
-        self._state.jobs.clear_unassigned_jobs(only_disposable=True)
+        self._state.jobs.delete_unassigned_jobs(only_disposable=True)
         self._plan_job_sites()
         self._plan_jobs()
         self._plan_job_assignments()
