@@ -1,4 +1,5 @@
 import random
+from custom_logging import debug_log
 from fire import Fire
 from map_item_selectors import get_map_items_by_type
 from position_selectors import get_closest_water_position, get_valid_positions
@@ -104,6 +105,10 @@ class Creature(MapItemBase):
             self._hunger = max(0, self._hunger - 80)
 
     def _should_awake(self):
+        temp = self._state.temp.get_temp_by_loc(self.get_loc())
+        debug_log(temp)
+        if temp < 10:
+            return True
         clock = self._state.clock
         if clock.is_dark() and self._sleepiness < 5:
             return True

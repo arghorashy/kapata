@@ -1,9 +1,13 @@
-
-
-from fire import Fire
+# Needed to avoid circular dependencies due to type hints.
+from __future__ import annotations
+from typing import TYPE_CHECKING
+from fire import Fire, FireStatus
 from map_item_selectors import get_map_items_by_type
 from utils import Coords, get_locs_n_spaces_away
-from world_state import State
+
+# Needed to avoid circular dependencies due to type hints.
+if TYPE_CHECKING:
+    from world_state import State
 
 
 class WorldTemps:
@@ -21,10 +25,12 @@ class WorldTemps:
 
         fires = get_map_items_by_type(self._state, Fire).values()
         for fire in fires:
+            if fire.get_status() != FireStatus.BURNING:
+                continue
             for i in range(0, 4):
                 locs = get_locs_n_spaces_away(fire.get_loc(), 1, 1, i)
                 locs = list(filter(lambda loc: map.is_valid_loc(loc), locs))
-                modifier = 100 / (5 ** i)
+                modifier = 100 * fire.get_strength() / (5 ** i)
                 for loc in locs:
                     self._temps_by_loc[loc] = world_temp + modifier
             

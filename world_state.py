@@ -16,6 +16,8 @@ from tree import Tree, TreeStatus
 from sheep import Sheep
 import random
 
+from world_temps import WorldTemps
+
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from map_item_base import MapItemBase
@@ -27,6 +29,7 @@ class State:
         self.weather = Weather(self.clock)
         self.ids = IDGenerator()
         self.map = WorldMap()
+        self.temp = WorldTemps(self)
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
         self.activities = ActivityTracker()

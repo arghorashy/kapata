@@ -54,6 +54,9 @@ class Fire(MapItemBase):
         wood = self._state.storage.get_amount(ResourceType.WOOD)
         return self._wood < 10 and wood > 0
     
+    def get_strength(self) -> float:
+        return min(5, self._wood) / 5
+    
     def _burn_wood(self):
         self._wood -= BURN_RATE
         if self._wood <= 0:
@@ -65,8 +68,8 @@ class Fire(MapItemBase):
                 ['F']
             ]
         elif self._status == FireStatus.BURNING:
-            percent = min(5, self._wood) / 5
-            colour = ColorRGB(max(round(255 * percent), 0), 0, 0)
+            strength = self.get_strength()
+            colour = ColorRGB(max(round(255 * strength), 0), 0, 0)
             F = f"{colour}F{colour.OFF}"
             return [
                 [F]
