@@ -106,7 +106,6 @@ class Creature(MapItemBase):
 
     def _should_awake(self):
         temp = self._state.temp.get_temp_by_loc(self.get_loc())
-        debug_log(temp)
         if temp < 10:
             return True
         clock = self._state.clock
