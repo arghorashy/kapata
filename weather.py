@@ -1,7 +1,7 @@
 import math
 import random
 from world_clock import MINS_IN_DAY, MINS_IN_HOUR, Clock
-from custom_logging import debug_log
+from utils import clamp
 
 TEMP_TARGET = 20
 TEMP_MAX_DEVIATION = 15
@@ -31,9 +31,9 @@ class Weather:
         cos_arg = (timestep * 2 * math.pi / MINS_IN_DAY) - 3 * MINS_IN_HOUR
         expected_current = cos_amp * math.cos(cos_arg) + high - cos_amp
         # The cosine curve will change abruptly when _daily_high gets updated.
-        # Don't abruptly update to the new cosine curve - use an average to get
-        # there somewhat smoothly.
-        self._current_temp = (curr + expected_current) / 2
+        # Don't abruptly update to the new cosine curve - use an clamped average
+        # to get there somewhat smoothly.
+        self._current_temp = curr + clamp((expected_current- curr) / 2, -0.025, 0.025)
 
     def _compute_next_daily_high(self):
         temps = range(TEMP_MIN, TEMP_MAX + 1)

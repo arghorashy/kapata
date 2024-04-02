@@ -96,3 +96,11 @@ def get_locs_n_spaces_away(coords: Coords, width: int, height: int, n: int):
         locs.add((x-n, jj))
         locs.add((x+n, jj))
     return locs
+
+def clamp(n: float, min: float, max: float) -> float:
+    if n < min: 
+        return min
+    elif n > max: 
+        return max
+    else: 
+        return n 
