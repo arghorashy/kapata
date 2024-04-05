@@ -5,7 +5,7 @@ from map_item_selectors import get_map_items_by_type
 from position_selectors import get_closest_water_position, get_valid_positions
 from map_item_base import MapItemBase
 from resource_storage import ResourceType
-from utils import CharMap, are_coords_adjacent, get_closest_map_item, get_direction, nonethrows, add_coords, Coords
+from utils import CharMap, are_coords_adjacent, calc_success_by_percentage, get_closest_map_item, get_direction, nonethrows, add_coords, Coords
 from world_clock import MINS_IN_DAY, MINS_IN_HOUR
 
 
@@ -16,6 +16,7 @@ class Creature(MapItemBase):
         self._thirst = 0
         self._hunger = 0
         self._sleepiness = 0
+        self._health = 100
 
         self._is_asleep = False
 
@@ -41,6 +42,10 @@ class Creature(MapItemBase):
         self._thirst += 1 * random.uniform(0, 1) / MINS_IN_HOUR * 4
         self._hunger += 1 * random.uniform(0, 1) / MINS_IN_HOUR * 12
         self._update_sleepiness()
+
+        # low health lowers chances of doing something
+        if not calc_success_by_percentage(self._health / 100):
+            return
 
         food_avail = self._state.storage.get_amount(ResourceType.SIMPLE_MEAL) > 0
         busy = False
