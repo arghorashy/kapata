@@ -38,3 +38,6 @@ class WorldTemps:
         if (loc in self._temps_by_loc):
             return self._temps_by_loc[loc]
         return self._state.weather.get_curr_temp()
+    
+    def get_locs_with_modified_temp(self):
+        return self._temps_by_loc

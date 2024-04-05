@@ -24,7 +24,7 @@ class Creature(MapItemBase):
 
     def get_loc(self) -> Coords:
         return self._loc
-    
+
     def get_shortname(self) -> str:
         raise NotImplementedError()
 
@@ -55,9 +55,11 @@ class Creature(MapItemBase):
             self._log_activity('sleeping')
             busy = True
         if not self._is_asleep and self._should_sleep():
-            self._go_to_sleep()
-            self._log_activity('going to sleep')
-            busy = True
+            sleep_spot = self._find_sleep_spot()
+            if sleep_spot is not None:
+                self._go_to_sleep(sleep_spot)
+                self._log_activity('going to sleep')
+                busy = True
         elif self._is_asleep and self._should_awake():
             self._is_asleep = False
         elif self._is_asleep:
@@ -73,7 +75,7 @@ class Creature(MapItemBase):
             self._eat()
             busy = True
 
-        self._vibe(busy) 
+        self._vibe(busy)
 
     def _vibe(self, busy: bool):
         raise NotImplementedError()
@@ -84,7 +86,7 @@ class Creature(MapItemBase):
         newloc = add_coords(self._loc, dir)
         if newloc in valid_pos:
             self._loc = newloc
-            
+
     def _random_walk(self):
         valid_pos = get_valid_positions(self._state)
         while True:
@@ -119,7 +121,7 @@ class Creature(MapItemBase):
         if not clock.is_dark() and self._sleepiness < 25:
             return True
         return False
-    
+
     def _should_sleep(self):
         clock = self._state.clock
         if clock.is_dark() and self._sleepiness > 75:
@@ -127,12 +129,10 @@ class Creature(MapItemBase):
         if not clock.is_dark() and self._sleepiness > 95:
             return True
         return False
-    
-    def _go_to_sleep(self):
-        fires = list(get_map_items_by_type(self._state, Fire).values())
-        fire = get_closest_map_item(self.get_loc(), fires)
-        if fire is not None and not are_coords_adjacent(self.get_loc(), fire.get_loc()):
-            self.walk_towards(fire.get_loc())
+
+    def _go_to_sleep(self, loc: Coords):
+        if self.get_loc() != loc:
+            self.walk_towards(loc)
         else:
             self._on_sleep()
             self._log_activity('sleeping')
@@ -146,3 +146,25 @@ class Creature(MapItemBase):
 
     def _on_sleep(self) -> None:
         pass
+
+    # Only supports avoiding cold temps
+    def _find_sleep_spot(self) -> Coords | None:
+        state = self._state
+        curr_temp = state.weather.get_curr_temp()
+        temps_by_loc = state.temp.get_locs_with_modified_temp()
+        locs_and_temps = list((temps_by_loc.items()))
+        locs_and_temps = list(filter(lambda item: item[1] > 10, locs_and_temps))
+        locs_and_temps.sort(key=lambda item: item[1], reverse=True)
+        locs = list(map(lambda item: item[0], locs_and_temps))
+
+        # Assume that all locs_and_temps > curr_temp
+        if len(locs) > 0:
+            return locs[0]
+
+        if curr_temp > 10:
+            return self.get_loc()
+
+        return None
+
+
+
