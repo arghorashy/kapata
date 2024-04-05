@@ -26,9 +26,15 @@ class MapItemBase:
     def get_loc(self) -> Coords:
         return self._loc
     
+    def set_loc(self, loc: Coords):
+        map = self._state.map
+        map.occupied_locs = map.occupied_locs - set(self._get_occupied_locs())
+        self._loc = loc
+        self._state.map.occupied_locs.update(self._get_occupied_locs())
+    
     def is_static(self) -> bool:
         return self._is_static
-    
+
     def is_adjacent_or_closer(self, other: Coords) -> bool: # type: ignore
         footprint = self.render()
         width, height = len(footprint[0]), len(footprint)

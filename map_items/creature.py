@@ -85,7 +85,7 @@ class Creature(MapItemBase):
         dir = get_direction(self._loc, dest)
         newloc = add_coords(self._loc, dir)
         if newloc in valid_pos:
-            self._loc = newloc
+            self.set_loc(newloc)
 
     def _random_walk(self):
         valid_pos = get_valid_positions(self._state)
