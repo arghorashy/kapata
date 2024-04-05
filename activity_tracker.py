@@ -1,4 +1,4 @@
-from creature import Creature
+from map_items.creature import Creature
 
 
 class ActivityTracker:

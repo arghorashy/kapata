@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from enum import Enum
 from colorist import ColorRGB
 from emitter_token import EmitterTokenBase
-from map_item_base import MapItemBase
+from map_items.map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap
 from world_clock import MINS_IN_HOUR

@@ -1,8 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from multi_canvas_base import MultiCanvasBase
-from multi_canvas_line_renderer import MultiCanvasLineRenderer
+from .multi_canvas_base import MultiCanvasBase
+from .multi_canvas_line_renderer import MultiCanvasLineRenderer
 from utils import CharMap, Coords
 
 # Needed to avoid circular dependencies due to type hints.

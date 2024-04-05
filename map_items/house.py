@@ -1,6 +1,6 @@
 from enum import Enum
 from colorist import ColorRGB
-from map_item_base import MapItemBase
+from map_items.map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap
 

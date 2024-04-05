@@ -1,12 +1,12 @@
-from app_canvas import AppCanvas
+from .app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
-from map_item_selectors import get_map_items_by_type, get_static_map_items
+from selectors.map_item_selectors import get_map_items_by_type, get_static_map_items
 from user_input_handler import AppMode
 from utils import CharMap, nonethrows
 from world_state import State
 from colorist import ColorRGB, BgColorRGB
 from world_types import Terrain
-from creature import Creature
+from map_items.creature import Creature
 
 water = ColorRGB(70, 130, 180)
 grass = ColorRGB(70, 180, 130)

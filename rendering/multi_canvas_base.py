@@ -1,4 +1,4 @@
-from multi_canvas_line_renderer import MultiCanvasLineRenderer
+from .multi_canvas_line_renderer import MultiCanvasLineRenderer
 from utils import CharMap, Coords
 
 

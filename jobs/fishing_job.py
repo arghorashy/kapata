@@ -1,6 +1,6 @@
-from fire import Fire, FireStatus
-from job import JobBase, JobPriority
-from position_selectors import get_closest_water_position
+from map_items.fire import Fire, FireStatus
+from .job import JobBase, JobPriority
+from selectors.position_selectors import get_closest_water_position
 from resource_storage import ResourceType
 from utils import are_coords_adjacent, calc_success_by_percentage, nonethrows
 

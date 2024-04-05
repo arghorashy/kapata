@@ -1,9 +1,9 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from house import BuildingStatus, House
+from map_items.house import BuildingStatus, House
 from utils import nonethrows
-from job import JobBase, JobPriority
+from .job import JobBase, JobPriority
 from world_clock import MINS_IN_MONTH
 
 # Needed to avoid circular dependencies due to type hints.

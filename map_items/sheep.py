@@ -1,6 +1,6 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
-from creature import Creature
+from map_items.creature import Creature
 from resource_storage import ResourceType
 from utils import CharMap
 

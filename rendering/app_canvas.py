@@ -1,4 +1,4 @@
-from multi_canvas import MultiCanvas
+from .multi_canvas import MultiCanvas
 
 
 RIGHT_PANEL_WIDTH = 25

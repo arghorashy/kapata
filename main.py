@@ -1,7 +1,7 @@
 import os, atexit, sys
 from mastermind import Mastermind
 from world_state import State
-from renderer import Renderer
+from rendering.renderer import Renderer
 
 
 clock_tick_duration_ms = 600

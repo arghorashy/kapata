@@ -2,10 +2,10 @@
 from __future__ import annotations
 from enum import IntEnum, auto
 from typing import TYPE_CHECKING
-from job_ledger import JobLedgerAPI
-from map_item_base import MapItemBase
+from job_mgmt.job_ledger import JobLedgerAPI
+from map_items.map_item_base import MapItemBase
 from utils import nonethrows
-from villager import Villager
+from map_items.villager import Villager
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:

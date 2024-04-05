@@ -1,5 +1,5 @@
-from house import House
-from job import JobBase
+from map_items.house import House
+from .job import JobBase
 from resource_storage import ResourceNames, ResourceType
 from utils import are_coords_adjacent, nonethrows
 

@@ -1,26 +1,26 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from activity_tracker import ActivityTracker
-from house import House 
+from map_items.house import House 
 from id_generator import IDGenerator
-from job import JobBase
-from job_ledger import build_job_ledger_apis
+from jobs.job import JobBase
+from job_mgmt.job_ledger import build_job_ledger_apis
 from resource_storage import ResourceStorage
 from user_input_handler import UserInputHandler
 from weather import Weather
 from world_clock import Clock
 from world_map import WorldMap
-from villager import Villager
+from map_items.villager import Villager
 from typing import TYPE_CHECKING, Mapping
-from tree import Tree, TreeStatus
-from sheep import Sheep
+from map_items.tree import Tree, TreeStatus
+from map_items.sheep import Sheep
 import random
 
 from world_temps import WorldTemps
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
-    from map_item_base import MapItemBase
+    from map_items.map_item_base import MapItemBase
 
 
 class State:

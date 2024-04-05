@@ -1,7 +1,7 @@
-from build_job import BuildJob
-from haul_once_job import HaulOnceJob
-from house import BuildingStatus, House, MaterialNeedScope
-from job import JobBase, JobPriority
+from jobs.build_job import BuildJob
+from jobs.haul_once_job import HaulOnceJob
+from map_items.house import BuildingStatus, House, MaterialNeedScope
+from jobs.job import JobBase, JobPriority
 from world_state import State
 
 

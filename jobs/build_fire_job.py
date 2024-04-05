@@ -1,5 +1,5 @@
-from fire import Fire, FireStatus
-from job import JobBase, JobPriority
+from map_items.fire import Fire, FireStatus
+from .job import JobBase, JobPriority
 from utils import nonethrows
 
 

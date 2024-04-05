@@ -1,5 +1,5 @@
-from map_item_selectors import get_map_items_by_type
-from villager import Villager
+from .map_item_selectors import get_map_items_by_type
+from map_items.villager import Villager
 from world_state import State
 
 

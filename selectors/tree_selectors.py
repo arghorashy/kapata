@@ -1,8 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations 
 from typing import TYPE_CHECKING
-from map_item_selectors import get_map_items_by_type
-from tree import Tree, TreeStatus
+from selectors.map_item_selectors import get_map_items_by_type
+from map_items.tree import Tree, TreeStatus
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:

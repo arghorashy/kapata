@@ -1,12 +1,12 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from creature import Creature
+from map_items.creature import Creature
 from utils import CharMap, nonethrows
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
-    from job import JobBase
+    from jobs.job import JobBase
 
 
 class Villager(Creature):

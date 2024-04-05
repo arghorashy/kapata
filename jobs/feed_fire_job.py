@@ -1,8 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from fire import Fire
-from job import JobBase, JobPriority
+from map_items.fire import Fire
+from .job import JobBase, JobPriority
 from utils import are_coords_equal, nonethrows
 
 # Needed to avoid circular dependencies due to type hints.

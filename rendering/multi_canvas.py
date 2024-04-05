@@ -1,7 +1,7 @@
 import copy
-from multi_canvas_base import MultiCanvasBase
-from multi_canvas_box import MultiCanvasBox
-from multi_canvas_line_renderer import MultiCanvasLineRenderer
+from .multi_canvas_base import MultiCanvasBase
+from .multi_canvas_box import MultiCanvasBox
+from .multi_canvas_line_renderer import MultiCanvasLineRenderer
 from utils import CharMap, Coords
 
 

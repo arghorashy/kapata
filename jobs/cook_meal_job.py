@@ -1,12 +1,12 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from fire import Fire, FireStatus
-from job import JobBase, JobPriority
-from map_item_selectors import get_map_items_by_type
+from map_items.fire import Fire, FireStatus
+from .job import JobBase, JobPriority
+from selectors.map_item_selectors import get_map_items_by_type
 from resource_storage import ResourceStorage, ResourceType
 from utils import nonethrows
-from villager import Villager
+from map_items.villager import Villager
 
 
 class CookMealJob(JobBase):

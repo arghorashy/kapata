@@ -1,17 +1,17 @@
-from build_fire_job import BuildFireJob
-from cook_meal_job import CookMealJob
-from cut_tree_job import CutTreeJob
-from feed_fire_job import FeedFireJob
-from fire import Fire, FireStatus
-from fishing_job import FishingJob
-from get_building_jobs import get_building_jobs
-from house import House
-from map_item_selectors import get_map_items_by_type
-from villager_selectors import get_idle_villagers
+from jobs.build_fire_job import BuildFireJob
+from jobs.cook_meal_job import CookMealJob
+from jobs.cut_tree_job import CutTreeJob
+from jobs.feed_fire_job import FeedFireJob
+from map_items.fire import Fire, FireStatus
+from jobs.fishing_job import FishingJob
+from job_mgmt.get_building_jobs import get_building_jobs
+from map_items.house import House
+from selectors.map_item_selectors import get_map_items_by_type
+from selectors.villager_selectors import get_idle_villagers
 from resource_storage import ResourceType
-from shear_sheep_job import ShearSheepJob
-from villager import Villager
-from sheep import Sheep
+from jobs.shear_sheep_job import ShearSheepJob
+from map_items.villager import Villager
+from map_items.sheep import Sheep
 from world_state import State
 
 class Mastermind:

@@ -1,8 +1,8 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from sheep import Sheep
-from job import JobBase, JobPriority
+from map_items.sheep import Sheep
+from .job import JobBase, JobPriority
 from utils import nonethrows
 from world_clock import MINS_IN_HOUR
 

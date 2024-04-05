@@ -2,13 +2,13 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, Tuple
 from typing import TypeAlias
-from map_item_base import MapItemBase
+from map_items.map_item_base import MapItemBase
 from utils import nonethrows
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
-    from villager import Villager
-    from job import JobBase
+    from map_items.villager import Villager
+    from jobs.job import JobBase
 
 class _JobLedger:
     def __init__(self):
