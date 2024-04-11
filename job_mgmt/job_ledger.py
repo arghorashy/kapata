@@ -47,14 +47,19 @@ class _JobLedgerRestrictedAPI:
         job_assigned = job in self._job_ledger.assigned_jobs.values()
         return job_unassigned or job_assigned
     
-    def is_job_target(self, item: MapItemBase) -> bool:
+    def is_job_target(self, target: MapItemBase) -> bool:
+        jobs = self.get_jobs_by_target(target)
+        return len(jobs) > 0
+
+    def get_jobs_by_target(self, target: MapItemBase) -> list[JobBase]:
+        jobs = []
         for job in self._job_ledger.unassigned_jobs:
-            if job.get_target_item() == item:
-                return True
+            if job.get_target_item() == target:
+                jobs.append(job)
         for job in self._job_ledger.assigned_jobs.values():
-            if job is not None and job.get_target_item() == item:
-                return True
-        return False
+            if job is not None and job.get_target_item() == target:
+                jobs.append(job)
+        return jobs
 
     def get_job_by_villager(self, villager: Villager) -> JobBase | None:
         id = villager.get_id()

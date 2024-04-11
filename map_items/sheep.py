@@ -2,7 +2,7 @@
 from __future__ import annotations
 from map_items.creature import Creature
 from resource_storage import ResourceType
-from utils import CharMap
+from utils import CharMap, calc_success_by_percentage
 
 
 class Sheep(Creature):
@@ -16,15 +16,22 @@ class Sheep(Creature):
         return "S{}".format(str(self.get_id()))
 
     def _vibe(self, _busy: bool):
-        jobs = self._state.jobs
-        if jobs.is_job_target(self):
-            self._log_activity('waiting')
-            # being targeted by job, so stop growing and stop moving
-            return
+        jobs = self._state.jobs.get_jobs_by_target(self)
+        for job in jobs:
+            villager = job.get_assignee()
+            if villager is None:
+                continue
+            if self.is_adjacent_or_closer(villager.get_loc()):
+                self._log_activity('being shorn')
+                return
+        # Sheep should move slowly
+        if calc_success_by_percentage(0.35):
+            self._random_walk()
         if self._wool < 99:
             self._wool += 0.5
-        self._log_activity('idle')
-        self._random_walk()
+            self._log_activity('idle (growing)')
+        else:
+            self._log_activity('idle')
 
     def sheer(self, progress: float):
         if self._sheering_progress < 100:

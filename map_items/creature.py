@@ -10,7 +10,7 @@ from world_clock import MINS_IN_DAY, MINS_IN_HOUR
 
 
 class Creature(MapItemBase):
-    def __init__(self, state, x, y, *, test_tired: bool):
+    def __init__(self, state, x, y, *, test_tired: bool = False):
         super().__init__(state, x, y, False)
 
         self._thirst = 0
