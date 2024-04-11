@@ -6,8 +6,8 @@ from utils import CharMap
 
 
 class Sheep(Creature):
-    def __init__(self, state, x, y):
-        super().__init__(state, x, y)
+    def __init__(self, state, x, y, **kwargs):
+        super().__init__(state, x, y, **kwargs)
 
         self._wool = 100
         self._sheering_progress = 0

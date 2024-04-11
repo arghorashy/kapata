@@ -10,7 +10,7 @@ from world_clock import MINS_IN_DAY, MINS_IN_HOUR
 
 
 class Creature(MapItemBase):
-    def __init__(self, state, x, y):
+    def __init__(self, state, x, y, *, test_tired: bool):
         super().__init__(state, x, y, False)
 
         self._thirst = 0
@@ -21,6 +21,9 @@ class Creature(MapItemBase):
         self._is_asleep = False
 
         self._state.clock.on_tick(self.__vibe)
+
+        if test_tired:
+            self._sleepiness = 30
 
     def get_loc(self) -> Coords:
         return self._loc
@@ -150,17 +153,18 @@ class Creature(MapItemBase):
     # Only supports avoiding cold temps
     def _find_sleep_spot(self) -> Coords | None:
         state = self._state
-        curr_temp = state.weather.get_curr_temp()
         temps_by_loc = state.temp.get_locs_with_modified_temp()
         locs_and_temps = list((temps_by_loc.items()))
         locs_and_temps = list(filter(lambda item: item[1] > 10, locs_and_temps))
         locs_and_temps.sort(key=lambda item: item[1], reverse=True)
         locs = list(map(lambda item: item[0], locs_and_temps))
+        locs = list(filter(lambda loc: state.map.is_free_land_loc_for(self, loc), locs))
 
         # Assume that all locs_and_temps > curr_temp
         if len(locs) > 0:
             return locs[0]
 
+        curr_temp = state.weather.get_curr_temp()
         if curr_temp > 10:
             return self.get_loc()
 

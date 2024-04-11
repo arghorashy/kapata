@@ -44,7 +44,8 @@ class Tree(MapItemBase):
                 self._status = TreeStatus.MATURE
         else:
             map = self._state.map
-            free_adjacent_locs = set(self._get_adjacent_locs()) - map.occupied_locs
+            occupied_locs = map.occupied_locs.get_all_occupied_locs()
+            free_adjacent_locs = set(self._get_adjacent_locs()) - occupied_locs
             if len(free_adjacent_locs) == 0:
                 return
             if random.uniform(0, 1) < 1 / (2* MINS_IN_YEAR):

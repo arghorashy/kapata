@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from activity_tracker import ActivityTracker
+from map_items.fire import Fire
 from map_items.house import House 
 from id_generator import IDGenerator
 from jobs.job import JobBase

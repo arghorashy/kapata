@@ -22,7 +22,7 @@ BURN_RATE = 20 / (MINS_IN_HOUR * 12)
 
 
 class Fire(MapItemBase):
-    def __init__(self, state: State, x, y):
+    def __init__(self, state: State, x, y, *, test: bool):
         self._status = FireStatus.BUILDING
         super().__init__(state, x, y, True)
         self._status = FireStatus.BUILDING
@@ -30,6 +30,10 @@ class Fire(MapItemBase):
         self.feed_fire()
         self._token = EmitterTokenBase()
         self._wood: float = 0
+
+        if test:
+            self._status = FireStatus.BURNING
+            self._wood = 1000000
 
     def get_status(self) -> FireStatus:
         return self._status
