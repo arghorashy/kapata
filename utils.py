@@ -8,7 +8,7 @@ from typing import TypeVar
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
-    from map_item_base import MapItemBase
+    from map_items.map_item_base import MapItemBase
 
 Coords: TypeAlias = tuple[int, int]
 CharMap: TypeAlias = list[list[str]]
@@ -103,4 +103,4 @@ def clamp(n: float, min: float, max: float) -> float:
     elif n > max: 
         return max
     else: 
-        return n 
+        return n

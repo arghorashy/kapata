@@ -1,5 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
+from custom_logging import debug_log
+from invocation_skipper import InvocationSkipper
 from map_items.creature import Creature
 from resource_storage import ResourceType
 from utils import CharMap, calc_success_by_percentage
@@ -11,6 +13,9 @@ class Sheep(Creature):
 
         self._wool = 100
         self._sheering_progress = 0
+
+        # Sheep should move slowly
+        self._random_walk = InvocationSkipper(super()._random_walk, 5)
 
     def get_shortname(self) -> str:
         return "S{}".format(str(self.get_id()))
@@ -24,9 +29,7 @@ class Sheep(Creature):
             if self.is_adjacent_or_closer(villager.get_loc()):
                 self._log_activity('being shorn')
                 return
-        # Sheep should move slowly
-        if calc_success_by_percentage(0.35):
-            self._random_walk()
+        self._random_walk()
         if self._wool < 99:
             self._wool += 0.5
             self._log_activity('idle (growing)')
