@@ -29,7 +29,7 @@ if len(args) > 1:
             print('Use argument `--load` to load a saved run.')
             exit(-1)
 if full_state is None:
-    build_new_state()
+    full_state = build_new_state()
 
 if full_state is None:
     exit(-2)
