@@ -91,6 +91,8 @@ class Renderer:
         self.render_background()
         self.render_static_items()
         self.render_creature_overlay()
+        if self.state.user_input.mode_state.mode == AppMode.INSPECT:
+            self.render_inspect_cursor()
         self.render_right_panel()
         self.render_cmd_line()
         return self._next_canvas
@@ -133,6 +135,14 @@ class Renderer:
                 creature.render(), 
                 [1],
             )
+
+    def render_inspect_cursor(self):
+        canvas = self.get_canvas().map
+        canvas.render_char_map(
+            self.state.inspect_mgr.get_loc(),
+            [['O']],
+            [0, 1],
+        )
 
     def render_right_panel(self):
         mode = self.state.user_input.mode_state.mode

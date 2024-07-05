@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from activity_tracker import ActivityTracker
+from inspect_mgr import InspectMgr
 from map_items.fire import Fire
 from map_items.house import House 
 from id_generator import IDGenerator
@@ -34,14 +35,13 @@ class State:
         self.map_items: dict[int, MapItemBase] = dict()
         self.storage = ResourceStorage()
         self.activities = ActivityTracker()
-        
-        self.user_input = UserInputHandler()
-        self.user_input.start()
+
+        self.initUserInputMgrs()
 
         job_leadger_restricted_api, job_ledger_api = build_job_ledger_apis()
         self.jobs = job_leadger_restricted_api
         # This unrestricted API should only be used by JobBase. We are holding
-        # on to a ref here to recover from saves.
+        # on to a ref here to recover from saves. (See reinit.)
         self._jobs_DONT_USE = job_ledger_api
         JobBase.set_job_ledger_api(job_ledger_api)
 
@@ -74,8 +74,15 @@ class State:
     def get_map_items(self) -> Mapping[int, MapItemBase]:
         return self.map_items
 
+    def initUserInputMgrs(self) -> None:
+        self.inspect_mgr = InspectMgr(self)
+
+        self.user_input = UserInputHandler(self.inspect_mgr)
+        self.user_input.start()
+
     def reinit(self) -> None:
         JobBase.set_job_ledger_api(self._jobs_DONT_USE)
-        self.user_input = UserInputHandler()
-        self.user_input.start()
+        self.initUserInputMgrs()
+
+
 

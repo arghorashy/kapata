@@ -15,20 +15,16 @@ class InspectMgr:
         self._height = state.map.get_height()
 
         self._running: bool = False
-        self._loc: Coords = (0, 0)
+        self._loc: Coords = (round(self._width / 2), round(self._height / 2))
 
-    def start(self):
-        self._loc = (round(self._width / 2), round(self._height / 2))
-        self._running = True
-
-    def stop(self):
-        self._running = False
+    def get_loc(self):
+        return self._loc
 
     def up(self):
-        self._loc = (self._loc[0], min(self._height - 1, self._loc[1] + 1))
+        self._loc = (self._loc[0], min(self._height + 1, self._loc[1] - 1))
 
     def down(self):
-        self._loc = (self._loc[0], max(0, self._loc[1] - 1))
+        self._loc = (self._loc[0], max(0, self._loc[1] + 1))
 
     def right(self):
         self._loc = (min(self._width - 1, self._loc[0] + 1), self._loc[1])

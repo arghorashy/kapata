@@ -6,6 +6,7 @@ class AppMode(Enum):
     RESOURCES = 2
     JOBS = 3
     ACTIVITIES = 4
+    INSPECT = 5
 
 class ModeState:
     def __init__(self, mode: AppMode):

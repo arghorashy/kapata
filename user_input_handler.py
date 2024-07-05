@@ -3,8 +3,9 @@ import queue
 import os
 import signal
 import sys
-from get_key_press import SpecialKeyNames, get_key_press
+from get_key_press import special_key_mapping, get_key_press
 from enum import Enum
+from inspect_mgr import InspectMgr
 from mode_state import AppMode, ModeState
 
 WORK_TOKEN = object()
@@ -35,7 +36,9 @@ class ThreadSafeSignal:
             pass
 
 class UserInputHandler(threading.Thread):
-    def __init__(self):
+    def __init__(self, inspect_mgr: InspectMgr):
+        self._inspect_mgr = inspect_mgr
+
         self.current_input = ''
         self.mode_state = ModeState(AppMode.RESOURCES)
 
@@ -55,7 +58,9 @@ class UserInputHandler(threading.Thread):
                     k = get_key_press()
                     if self.mode_state.capture_keystrokes:
                         continue
-                    if k not in SpecialKeyNames:
+                    elif self.mode_state.mode == AppMode.INSPECT:
+                        self._handle_inspect_keystrokes(k)
+                    elif k not in special_key_mapping.values():
                         self.current_input += k
                     elif k == 'backspace':
                         self.current_input = self.current_input[:-1]
@@ -77,12 +82,27 @@ class UserInputHandler(threading.Thread):
             self.mode_state = ModeState(AppMode.JOBS)
         elif cmd == 'show activities':
             self.mode_state = ModeState(AppMode.ACTIVITIES)
+        elif cmd == 'inspect':
+            self.mode_state = ModeState(AppMode.INSPECT)
         elif cmd == 'q' or cmd == 'quit':
             # Move cursor all the way down and to the left before killing.
             sys.stdout.write(u"\u001b[%dD" % 1000) # left
             sys.stdout.write(u"\u001b[%dB" % 1000) # down
             sys.stdout.flush()
             os.kill(os.getpid(), signal.SIGTERM)
+
+    def _handle_inspect_keystrokes(self, k: str) -> None:
+        if k == 'esc':
+            self.mode_state = ModeState(AppMode.NONE)
+        elif k == 'up':
+            self._inspect_mgr.up()
+        elif k == 'down':
+            self._inspect_mgr.down()
+        elif k == 'left':
+            self._inspect_mgr.left()
+        elif k == 'right':
+            self._inspect_mgr.right()
+
                     
 
 
