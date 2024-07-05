@@ -12,6 +12,10 @@ class EmitterTokenBase:
         for unlistener in token.unlisteners:
             self.unlisteners.append(unlistener)
 
+    def absorb_multiple(self, tokens: list['EmitterTokenBase']):
+        for token in tokens:
+            self.absorb(token)
+
 
 class EventEmitterToken(EmitterTokenBase):
     def __init__(self, unlisten: Callable):

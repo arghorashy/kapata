@@ -1,10 +1,12 @@
+from custom_logging import debug_log
+from emitter_token import EmitterTokenBase
 from .app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
 from selectors.map_item_selectors import get_map_items_by_type, get_static_map_items
 from user_input_handler import AppMode
 from utils import CharMap, nonethrows
 from world_state import State
-from colorist import ColorRGB, BgColorRGB
+from colorist import ColorRGB
 from world_types import Terrain
 from map_items.creature import Creature
 
@@ -14,16 +16,24 @@ grass = ColorRGB(70, 180, 130)
 
 class Renderer:
     def __init__(self, state: State):
-        self.nothing_rendered = True
         self.state = state
-        state.clock.on_rerender_for_user_input(
-            self.render_with_updates, 
-        )
-        state.clock.on_quarter_tick(
-            self.render, 
-            True, # with_args
-        )
-        state.clock.on_tick(self.prepare_for_new_state)
+        self._token_ring = EmitterTokenBase()
+        self.init()
+
+    def init(self):
+        self.nothing_rendered = True
+        self._token_ring.unlisten()
+        self._token_ring = EmitterTokenBase()
+        self._token_ring.absorb_multiple([
+            self.state.clock.on_rerender_for_user_input(
+                self.render_with_updates,
+            ),
+            self.state.clock.on_quarter_tick(
+                self.render,
+                True, # with_args
+            ),
+            self.state.clock.on_tick(self.prepare_for_new_state),
+        ])
 
         self._prev_canvas = None
         self._next_canvas = self.build_empty_canvas()

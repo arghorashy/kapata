@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "1054157f01f484b6f09991791deeb94d188a35d9edfd161f78aeaa7aea0e5df1"
+            "sha256": "c75a0d3be720837f8c19e23f4ee6abf66345c69080c0a42f16421b41bd8f4d0b"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -18,11 +18,19 @@
     "default": {
         "colorist": {
             "hashes": [
-                "sha256:286dcee371b0b60de881d7fa7a205e46f9c69cee87ed3235dded65bd1472539b",
-                "sha256:956779d76a5e8dd8bcaa747ef38e49b4c33ffb93102a51b99931082277d00b8f"
+                "sha256:90c66ddcdb147c8bc0bc2f37d3dc6bb6d8136e773af6cdb58a678c2880392530",
+                "sha256:ba1135b614ec45db6c1d5270ae1dd52ca27ab5689414cfa443a3b9b27b1e5bef"
             ],
             "index": "pypi",
-            "version": "==1.6.0"
+            "version": "==1.7.3"
+        },
+        "dill": {
+            "hashes": [
+                "sha256:3ebe3c479ad625c4553aca177444d89b486b1d84982eeacded644afc0cf797ca",
+                "sha256:c36ca9ffb54365bdd2f8eb3eff7d2a21237f8452b57ace88b1ac615b7e815bd7"
+            ],
+            "index": "pypi",
+            "version": "==0.3.8"
         }
     },
     "develop": {}

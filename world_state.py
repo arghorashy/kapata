@@ -39,8 +39,11 @@ class State:
         self.user_input.start()
 
         job_leadger_restricted_api, job_ledger_api = build_job_ledger_apis()
-        JobBase.set_job_ledger_api(job_ledger_api)
         self.jobs = job_leadger_restricted_api
+        # This unrestricted API should only be used by JobBase. We are holding
+        # on to a ref here to recover from saves.
+        self._jobs_DONT_USE = job_ledger_api
+        JobBase.set_job_ledger_api(job_ledger_api)
 
         Villager(self, 15, 15)
         Villager(self, 16, 15)
@@ -71,4 +74,8 @@ class State:
     def get_map_items(self) -> Mapping[int, MapItemBase]:
         return self.map_items
 
+    def reinit(self) -> None:
+        JobBase.set_job_ledger_api(self._jobs_DONT_USE)
+        self.user_input = UserInputHandler()
+        self.user_input.start()
 

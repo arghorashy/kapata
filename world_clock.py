@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from custom_logging import debug_log
 from emitter_token import EmitterTokenBase
 from event_emitter import EventEmitter
 import time
@@ -49,6 +50,8 @@ class Clock:
         self._emitter.emit('quarter_tick', timestep=self._timestep)
         if self._timestep % 1 == 0:
             self._emitter.emit('tick', timestep=self._timestep)
+        if self._timestep % MINS_IN_HOUR == 0:
+            self._emitter.emit('hour', timestep=self._timestep)
         if self._timestep % MINS_IN_DAY == 0:
             self._emitter.emit('new_day', timestep=self._timestep)
 
@@ -58,6 +61,9 @@ class Clock:
     def on_quarter_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('quarter_tick', callback, with_args)
     
+    def on_hour(self, callback, with_args: bool = False) -> EmitterTokenBase:
+        return self._emitter.listen('hour', callback, with_args)
+
     def on_new_day(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('new_day', callback, with_args)
     
