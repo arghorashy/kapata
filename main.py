@@ -17,16 +17,22 @@ def build_new_state() -> FullState:
 args = sys.argv
 
 full_state = None
-if len(args) == 1:
-    full_state = build_new_state()
-elif args[1] == '--dev':
-    clock_tick_duration_ms = 50
-    full_state = build_new_state()
-elif args[1] == '--load':
-    full_state = load()
-else:
-    print('Use argument `--dev` to run in accelerated mode.')
-    exit(-1)
+if len(args) > 1:
+    for ii in range(1, len(args)):
+        arg = args[ii]
+        if arg == '--load':
+            full_state = load()
+        elif arg == '--dev':
+            clock_tick_duration_ms = 50
+        else:
+            print('Use argument `--dev` to run in accelerated mode.')
+            print('Use argument `--load` to load a saved run.')
+            exit(-1)
+if full_state is None:
+    build_new_state()
+
+if full_state is None:
+    exit(-2)
 
 # Turn echo back on so you can see what you're typing
 # in the terminal once the program ends
