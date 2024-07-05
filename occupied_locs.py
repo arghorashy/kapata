@@ -24,9 +24,6 @@ class OccupiedLocs:
     def is_free_for(self, item: MapItemBase, locs: list[Coords]) -> bool:
         id = item.get_id()
         for loc in locs:
-            debug_log('loc', loc)
-            if loc == (15,15):
-                debug_log('occupied locs', self._occupied_locs)
             if loc not in self._occupied_locs:
                 continue
             ids_in_loc = self._occupied_locs[loc]

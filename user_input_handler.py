@@ -59,6 +59,8 @@ class UserInputHandler(threading.Thread):
                         self.current_input += k
                     elif k == 'backspace':
                         self.current_input = self.current_input[:-1]
+                    elif k == 'esc':
+                        self.current_input = ''
                     elif k == 'return':
                         cmd = self.current_input
                         self.current_input = ''
@@ -75,7 +77,6 @@ class UserInputHandler(threading.Thread):
             self.mode_state = ModeState(AppMode.JOBS)
         elif cmd == 'show activities':
             self.mode_state = ModeState(AppMode.ACTIVITIES)
-        #elif cmd == ''
         elif cmd == 'q' or cmd == 'quit':
             # Move cursor all the way down and to the left before killing.
             sys.stdout.write(u"\u001b[%dD" % 1000) # left

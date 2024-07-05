@@ -1,7 +1,7 @@
 import sys, tty, os, termios
 from custom_logging import debug_log
 
-KeyMapping = key_mapping = {
+key_mapping = {
     127: 'backspace',
     10: 'return',
     32: 'space',
@@ -13,7 +13,7 @@ KeyMapping = key_mapping = {
     68: 'left'
 }
 
-SpecialKeyNames = set(KeyMapping.values())
+SpecialKeyNames = set(key_mapping.values())
 
 def get_key_press():
     old_settings = termios.tcgetattr(sys.stdin)
@@ -25,6 +25,8 @@ def get_key_press():
                 return 'return'
             if b == '\x7f':
                 return 'backspace'
+            if b == chr(27):
+                return 'esc'
             elif len(b) == 3:
                 k = ord(b[2])
             else:
