@@ -21,10 +21,10 @@ class InspectMgr:
         return self._loc
 
     def up(self):
-        self._loc = (self._loc[0], min(self._height + 1, self._loc[1] - 1))
+        self._loc = (self._loc[0], max(0, self._loc[1] - 1))
 
     def down(self):
-        self._loc = (self._loc[0], max(0, self._loc[1] + 1))
+        self._loc = (self._loc[0], min(self._height - 1, self._loc[1] + 1))
 
     def right(self):
         self._loc = (min(self._width - 1, self._loc[0] + 1), self._loc[1])
