@@ -1,5 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
+from map_items.map_item_base import MapItemInfo
+from selectors.map_item_selectors import get_items_by_loc
 from utils import Coords
 from typing import TYPE_CHECKING
 
@@ -31,6 +33,11 @@ class InspectMgr:
 
     def left(self):
         self._loc = (max(0, self._loc[0] - 1), self._loc[1])
+
+    def get_info(self) -> list[MapItemInfo]:
+        items = get_items_by_loc(self._state, self._loc)
+        return list(map(lambda item: item.get_info(), items))
+
 
 
 

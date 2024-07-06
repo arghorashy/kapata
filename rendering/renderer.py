@@ -152,6 +152,8 @@ class Renderer:
             self.render_jobs()
         elif mode == AppMode.ACTIVITIES:
             self.render_activities()
+        elif mode == AppMode.INSPECT:
+            self.render_inspector()
 
     def render_resources(self):
         canvas = self.get_canvas().right_panel
@@ -194,6 +196,33 @@ class Renderer:
                 '  %s ~ %s' % (creature.get_shortname(), activity),
             )
         lines.sort()
+        line_renderer.render_lines(lines)
+
+    def render_inspector(self):
+        canvas = self.get_canvas().right_panel
+        line_renderer = canvas.get_line_renderer((0, -1))
+        line_renderer.render_lines(
+            ['INSPECT'],
+        )
+
+        infos = self.state.inspect_mgr.get_info()
+        lines = []
+        for info in infos:
+            lines.append(
+                ' %s ~ %s' % (info.type, info.id),
+            )
+            if info.details is None:
+                lines.extend([
+                    '  No info available.',
+                    '',
+                ])
+                continue
+            for detail in info.details:
+                lines.append(
+                '    %s: %s' % detail,
+                )
+            lines.append('')
+
         line_renderer.render_lines(lines)
 
     def get_jobs_content(self):

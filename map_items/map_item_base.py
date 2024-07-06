@@ -9,6 +9,16 @@ if TYPE_CHECKING:
     from world_state import State
 
 
+class MapItemInfo:
+    def __init__(self, type: str, id: int):
+        self.type = type
+        self.id = id
+        self.details = None
+
+    def set_details(self, details: list[tuple[str, str]]):
+        self.details = details
+
+
 class MapItemBase:
     def __init__(self, state: State, x: int, y: int, is_static: bool):
         self._state = state
@@ -72,8 +82,11 @@ class MapItemBase:
 
         map = self._state.map
         return list(filter(lambda loc: map.is_valid_loc(loc), list(locs)))
-
     
+    def get_info(self):
+        return MapItemInfo(self.__class__.__name__, self._id)
+
+
     def render(self) -> CharMap:
         raise Exception('Not implemented.')
     

@@ -36,3 +36,9 @@ def get_fires_to_feed(state: State) -> list[Fire]:
         if fire.can_be_fed_wood():
             output.append(fire)
     return output
+
+def get_items_by_loc(state: State, loc: Coords) -> list[MapItemBase]:
+    ids = state.map.occupied_locs.get_all_ids_in_loc(loc)
+    map_items = state.get_map_items()
+    return list(map(lambda id: map_items[id], ids))
+

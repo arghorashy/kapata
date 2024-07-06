@@ -40,3 +40,8 @@ class OccupiedLocs:
     
     def get_all_occupied_locs(self) -> Set[Coords]:
         return set(self._occupied_locs.keys())
+
+    def get_all_ids_in_loc(self, loc: Coords) -> list[int]:
+        if loc in self._occupied_locs.keys():
+            return list(self._occupied_locs[loc])
+        return []
