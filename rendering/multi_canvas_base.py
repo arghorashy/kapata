@@ -4,6 +4,9 @@ from utils import CharMap, Coords
 
 class MultiCanvasBase:
 
+    def get_height(self) -> int:
+        raise NotImplementedError()
+
     def set_cell(self, coords: Coords, char: str, canvas_ids: list[int] | None):
         raise NotImplementedError()
 

@@ -19,7 +19,7 @@ class MultiCanvas(MultiCanvasBase):
                 for _ in range(0, width):
                     canvas[jj].append(' ')
             self._canvases.append(canvas)
-            
+
     def duplicate(self) -> 'MultiCanvas':
         new_mc = MultiCanvas(self._width, self._height, len(self._canvases))
         new_mc._canvases = copy.deepcopy(self._canvases)

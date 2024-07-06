@@ -17,6 +17,9 @@ class MultiCanvasBox(MultiCanvasBase):
         self._y_max = y_max
         self._canvas = canvas
 
+    def get_height(self) -> int:
+        return self._y_max
+
     def set_cell(self, coords: Coords, char: str, canvas_ids=None):
         global_coords = self._convert_to_global_coords(coords)
         self._canvas.set_cell(global_coords, char, canvas_ids)
