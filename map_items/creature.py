@@ -31,6 +31,18 @@ class Creature(MapItemBase):
     def get_shortname(self) -> str:
         raise NotImplementedError()
 
+    def get_info(self):
+        info = super().get_info()
+        details = []
+        details.extend([
+            ('health', str(round(self._health, 1))),
+            ('thirst', str(round(self._thirst, 1))),
+            ('sleepiness', str(round(self._sleepiness, 1))),
+            ('activity', self._state.activities.get_activity(self)),
+        ])
+        info.set_details(details)
+        return info
+
     def _update_sleepiness(self):
         clock = self._state.clock
 
@@ -169,6 +181,4 @@ class Creature(MapItemBase):
             return self.get_loc()
 
         return None
-
-
 

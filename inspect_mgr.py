@@ -10,6 +10,16 @@ if TYPE_CHECKING:
     from world_state import State
 
 
+class InspectInfo:
+    def __init__(
+            self,
+            world_info: list[tuple[str, str]],
+            item_info: list[MapItemInfo],
+        ):
+        self.world_info = world_info
+        self.item_info = item_info
+
+
 class InspectMgr:
     def __init__(self, state: State):
         self._state = state
@@ -34,9 +44,16 @@ class InspectMgr:
     def left(self):
         self._loc = (max(0, self._loc[0] - 1), self._loc[1])
 
-    def get_info(self) -> list[MapItemInfo]:
+    def get_info(self) -> InspectInfo:
+        temp = self._state.temp.get_temp_by_loc(self._loc)
+
         items = get_items_by_loc(self._state, self._loc)
-        return list(map(lambda item: item.get_info(), items))
+        item_info = list(map(lambda item: item.get_info(), items))
+
+        return InspectInfo(
+            [('temp', str(round(temp, 1)) + '°C')],
+            item_info,
+        )
 
 
 

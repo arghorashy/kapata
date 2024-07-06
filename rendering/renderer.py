@@ -207,7 +207,14 @@ class Renderer:
 
         infos = self.state.inspect_mgr.get_info()
         lines = []
-        for info in infos:
+        lines.append(' World Info')
+        for info in infos.world_info:
+            lines.append(
+                '  %s: %s' % info,
+            )
+        lines.append('')
+
+        for info in infos.item_info:
             lines.append(
                 ' %s ~ %s' % (info.type, info.id),
             )
@@ -219,7 +226,7 @@ class Renderer:
                 continue
             for detail in info.details:
                 lines.append(
-                '    %s: %s' % detail,
+                '  %s: %s' % detail,
                 )
             lines.append('')
 

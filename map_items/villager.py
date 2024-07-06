@@ -13,7 +13,6 @@ class Villager(Creature):
     def __init__(self, state, x, y, **kwargs):
         super().__init__(state, x, y, **kwargs)
 
-
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
 

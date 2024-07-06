@@ -16,8 +16,10 @@ class MapItemInfo:
         self.details = None
 
     def set_details(self, details: list[tuple[str, str]]):
-        self.details = details
-
+        if self.details is None:
+            self.details = details
+        else:
+            self.details.extend(details)
 
 class MapItemBase:
     def __init__(self, state: State, x: int, y: int, is_static: bool):
@@ -85,7 +87,6 @@ class MapItemBase:
     
     def get_info(self):
         return MapItemInfo(self.__class__.__name__, self._id)
-
 
     def render(self) -> CharMap:
         raise Exception('Not implemented.')

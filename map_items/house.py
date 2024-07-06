@@ -79,6 +79,17 @@ class House(MapItemBase):
     def get_status(self) -> BuildingStatus:
         return self._status
 
+    def get_info(self):
+        info = super().get_info()
+        details = []
+        details.append(('status', self._status.name.capitalize()))
+        if self._status == BuildingStatus.CONSTRUCTION:
+            details.extend([
+                ('progress', str(round(self._construction_progress, 2)) + '%'),
+            ])
+        info.set_details(details)
+        return info
+
     def render(self) -> CharMap:
         shape = [
             ['H', '-', '+'],

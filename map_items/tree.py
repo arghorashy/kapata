@@ -52,6 +52,19 @@ class Tree(MapItemBase):
                 loc = random.choice(list(free_adjacent_locs))
                 Tree(self._state, loc[0], loc[1], TreeStatus.IMMATURE)
 
+    def get_info(self):
+        info = super().get_info()
+        details = []
+        details.append(('status', self._status.name.capitalize()))
+        if self._status == TreeStatus.IMMATURE:
+            details.extend([
+                ('progress', str(round(self._progress_to_maturity, 2)) + '%'),
+            ])
+        details.extend([
+            ('hp', str(round(self._hitpoints, 2)) + '%'),
+        ])
+        info.set_details(details)
+        return info
 
     def render(self) -> CharMap:
         T = coloured_mature_char
@@ -63,4 +76,3 @@ class Tree(MapItemBase):
         return [
             [T]
         ]
-    

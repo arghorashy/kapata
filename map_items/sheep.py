@@ -48,6 +48,16 @@ class Sheep(Creature):
     def get_wool(self) -> int:
         return self._wool
 
+    def get_info(self):
+        info = super().get_info()
+        details = []
+        details.extend([
+            ('wool', str(round(self._wool, 1))),
+            ('shearing progress', str(round(self._sheering_progress, 1))),
+        ])
+        info.set_details(details)
+        return info
+
     def render(self) -> CharMap:
         return [
             ['S']

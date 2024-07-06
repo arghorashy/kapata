@@ -60,7 +60,22 @@ class Fire(MapItemBase):
     
     def get_strength(self) -> float:
         return min(5, self._wood) / 5
-    
+           
+    def get_info(self):
+        info = super().get_info()
+        details = []
+        details.append(('status', self._status.name.capitalize()))
+        if self._status == FireStatus.BURNING:
+            details.extend([
+                ('wood', str(round(self._wood, 1)) + '/10'),
+            ])
+        if self._status == FireStatus.BUILDING:
+            details.extend([
+                ('progress', str(round(self._construction_progress, 2)) + '%'),
+            ])
+        info.set_details(details)
+        return info
+
     def _burn_wood(self):
         self._wood -= BURN_RATE
         if self._wood <= 0:
@@ -79,4 +94,3 @@ class Fire(MapItemBase):
                 [F]
             ]
         raise Exception()
-             
