@@ -4,7 +4,6 @@ from custom_logging import debug_log
 special_key_mapping = {
     127: 'backspace',
     10: 'return',
-    32: 'space',
     9: 'tab',
     27: 'esc',
     65: 'up',
