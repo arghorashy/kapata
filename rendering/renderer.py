@@ -172,25 +172,23 @@ class Renderer:
     def render_jobs(self):
         canvas = self.get_canvas().right_panel
         line_renderer = canvas.get_line_renderer((0, -1))
-        line_renderer.render_lines(
-            ['JOBS'],
-        )
+        lines = []
+        lines.append('JOBS')
 
         jobs = self.get_jobs_content()
         for job in jobs:
-            line_renderer.render_lines(
-                ['  ' + job],
+            lines.append(
+                '  ' + job,
             )
+        line_renderer.render_lines(lines)
 
     def render_activities(self):
         canvas = self.get_canvas().right_panel
         line_renderer = canvas.get_line_renderer((0, -1))
-        line_renderer.render_lines(
-            ['ACTIVITIES'],
-        )
+        lines = []
+        lines.append('ACTIVITIES')
 
         activities = self.state.activities.get_activities()
-        lines = []
         for creature, activity in activities.items():
             lines.append(
                 '  %s ~ %s' % (creature.get_shortname(), activity),
@@ -201,12 +199,11 @@ class Renderer:
     def render_inspector(self):
         canvas = self.get_canvas().right_panel
         line_renderer = canvas.get_line_renderer((0, -1))
-        line_renderer.render_lines(
-            ['INSPECT'],
-        )
+        lines = []
+        lines.append('INSPECT')
 
         infos = self.state.inspect_mgr.get_info()
-        lines = []
+
         lines.append(' World Info')
         for info in infos.world_info:
             lines.append(

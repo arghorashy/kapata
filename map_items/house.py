@@ -11,7 +11,7 @@ class BuildingStatus(Enum):
 
 
 CONSTRUCTION_MATLS_PER_PERCENT: dict[ResourceType, int] = {
-    ResourceType.WOOD: 3
+    ResourceType.WOOD: 50
 }
 
 # The material for the next 10% of the construction progress is
@@ -36,6 +36,8 @@ class House(MapItemBase):
         for resource in CONSTRUCTION_MATLS_PER_PERCENT:
             self._construction_matls[resource] = 0
 
+        self._construction_date = None
+
     def get_matls_for_construction(self, scope: MaterialNeedScope) -> dict[ResourceType, int] | None:
         needed = {}
         progress = self._construction_progress
@@ -44,8 +46,8 @@ class House(MapItemBase):
             percents = min(URGENT_PERCENT, percents)
         all_0s = True
         for resource in self._construction_matls.keys():
-            amt = percents * CONSTRUCTION_MATLS_PER_PERCENT[resource]
-            if amt != 0:
+            amt = percents * CONSTRUCTION_MATLS_PER_PERCENT[resource] - self._construction_matls[resource]
+            if amt > 0:
                 needed[resource] = amt
                 all_0s = False
         if all_0s:
@@ -75,6 +77,7 @@ class House(MapItemBase):
         self._construction_progress += progress
         if self._construction_progress >= 100:
             self._status = BuildingStatus.BUILT
+            self._construction_date = self._state.clock.get_real_date()
 
     def get_status(self) -> BuildingStatus:
         return self._status
@@ -87,6 +90,16 @@ class House(MapItemBase):
             details.extend([
                 ('progress', str(round(self._construction_progress, 2)) + '%'),
             ])
+            work_left = 100 - self._construction_progress
+            for resource in self._construction_matls.keys():
+                resources_needed = str(round(work_left * CONSTRUCTION_MATLS_PER_PERCENT[resource]))
+                resources_avail = str(round(self._construction_matls[resource]))
+                details.extend([
+                    (resource.name.capitalize(), resources_avail + '/' + resources_needed),
+                ])
+        if self._construction_date is not None:
+            details.append(('built', self._construction_date))
+
         info.set_details(details)
         return info
 

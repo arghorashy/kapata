@@ -45,6 +45,9 @@ class Clock:
     def get_real_timedate(self):
         return timestep_to_real_timedate(self._timestep)
 
+    def get_real_date(self):
+        return timestep_to_real_date(self._timestep)
+
     def quarter_tick(self):
         self._timestep += 0.25
         self._emitter.emit('quarter_tick', timestep=self._timestep)
@@ -77,11 +80,16 @@ class Clock:
         curr_hour = self.get_hours()
         return curr_hour < 6 or curr_hour > 21
 
-def timestep_to_real_timedate(step):
+def timestep_to_real_date(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)
     month = str(int((step % MINS_IN_YEAR) / MINS_IN_MONTH)).zfill(2)
     day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAY)).zfill(2)
+
+    return '{}-{}-{}'.format(year, month, day)
+
+def timestep_to_real_timedate(step):
+    date = timestep_to_real_date(step)
     hour = str(int((step % MINS_IN_DAY) / MINS_IN_HOUR)).zfill(2)
     minute = str(round(step % MINS_IN_HOUR)).zfill(2)
 
-    return '{}-{}-{} {}:{}'.format(year, month, day, hour, minute)
+    return '{} {}:{}'.format(date, hour, minute)

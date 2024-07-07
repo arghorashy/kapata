@@ -30,7 +30,7 @@ class Tree(MapItemBase):
         self._hitpoints -= progress_percentage
         if self._hitpoints > 0:
             return False
-        self._state.storage.increment_resource(ResourceType.WOOD, 50)
+        self._state.storage.increment_resource(ResourceType.WOOD, 250)
         self.die()
         return True
 
