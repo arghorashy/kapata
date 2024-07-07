@@ -57,6 +57,7 @@ class House(MapItemBase):
     def can_build(self, progress: float):
         for resource in self._construction_matls.keys():
             per_percent = CONSTRUCTION_MATLS_PER_PERCENT[resource]
+            progress = min(progress, 100 - self._construction_progress)
             needed_for_progress = progress * per_percent
             onsite = self._construction_matls[resource]
             lacking_for_progress = needed_for_progress - onsite
