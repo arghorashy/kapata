@@ -82,8 +82,8 @@ class Clock:
 
 def timestep_to_real_date(step):
     year = str(int(step / MINS_IN_YEAR)).zfill(4)
-    month = str(int((step % MINS_IN_YEAR) / MINS_IN_MONTH)).zfill(2)
-    day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAY)).zfill(2)
+    month = str(int((step % MINS_IN_YEAR) / MINS_IN_MONTH) + 1).zfill(2)
+    day = str(int((step % MINS_IN_MONTH) / MINS_IN_DAY) + 1).zfill(2)
 
     return '{}-{}-{}'.format(year, month, day)
 
