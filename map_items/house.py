@@ -6,7 +6,7 @@ from utils import CharMap
 
 
 class BuildingStatus(Enum):
-    CONSTRUCTION = 1
+    BUILDING = 1
     BUILT = 2
 
 
@@ -26,10 +26,10 @@ class MaterialNeedScope(Enum):
 
 class House(MapItemBase):
     def __init__(self, state, x, y):
-        self._status = BuildingStatus.CONSTRUCTION
+        self._status = BuildingStatus.BUILDING
         super().__init__(state, x, y, is_static=True)
 
-        self._status = BuildingStatus.CONSTRUCTION
+        self._status = BuildingStatus.BUILDING
         self._construction_progress = 0
 
         self._construction_matls: dict[ResourceType, float] = {}
@@ -86,8 +86,8 @@ class House(MapItemBase):
     def get_info(self):
         info = super().get_info()
         details = []
-        details.append(('status', self._status.name.capitalize()))
-        if self._status == BuildingStatus.CONSTRUCTION:
+        details.append(('status', self._status.name.lower()))
+        if self._status == BuildingStatus.BUILDING:
             details.extend([
                 ('progress', str(round(self._construction_progress, 2)) + '%'),
             ])
@@ -96,7 +96,7 @@ class House(MapItemBase):
                 resources_needed = str(round(work_left * CONSTRUCTION_MATLS_PER_PERCENT[resource]))
                 resources_avail = str(round(self._construction_matls[resource]))
                 details.extend([
-                    (resource.name.capitalize(), resources_avail + '/' + resources_needed),
+                    (resource.name.lower(), resources_avail + '/' + resources_needed),
                 ])
         if self._construction_date is not None:
             details.append(('built', self._construction_date))
@@ -110,7 +110,7 @@ class House(MapItemBase):
             ['|', ' ', '|'],
             ['+', '-', 'H'],
         ]
-        in_construction = self._status == BuildingStatus.CONSTRUCTION
+        in_construction = self._status == BuildingStatus.BUILDING
         colour = ColorRGB(128, 128, 128) if in_construction else ColorRGB(255, 255, 255)
         for jj in range(0, len(shape)):
             row = shape[jj]

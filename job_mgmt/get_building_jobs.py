@@ -7,7 +7,7 @@ from world_state import State
 
 def get_building_jobs(s: State, b: House) -> list[JobBase]:
     jobs = []
-    if b.get_status() != BuildingStatus.CONSTRUCTION:
+    if b.get_status() != BuildingStatus.BUILDING:
         return jobs
     
     if b.can_build(10):
