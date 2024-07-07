@@ -62,7 +62,8 @@ class State:
             for jj in range(0, self.map.get_height()):
                 val = 0.75 * ii + 5 * jj
                 if val < 100 and random.uniform(0, 100) > val + 25:
-                    maturity = TreeStatus.IMMATURE if random.uniform(0, 100) > 90 else TreeStatus.MATURE
+                    mature = random.uniform(0, 100) < 20
+                    maturity = random.uniform(0, 100) if mature else 100
                     Tree(self, ii, jj, maturity)
 
     def add_map_item(self, item: MapItemBase):

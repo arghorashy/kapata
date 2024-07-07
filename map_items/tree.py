@@ -16,12 +16,12 @@ class TreeStatus(Enum):
     MATURE = 2
 
 class Tree(MapItemBase):
-    def __init__(self, state, x: int, y: int, status: TreeStatus):
-        self._status = status
+    def __init__(self, state, x: int, y: int, maturity: float):
+        self._status = TreeStatus.MATURE if maturity == 100 else TreeStatus.IMMATURE
 
         super().__init__(state, x, y, True)
 
-        self._progress_to_maturity = 0
+        self._progress_to_maturity = maturity
         self._hitpoints = 100
 
         self._state.clock.on_tick(self.__vibe)
@@ -38,19 +38,21 @@ class Tree(MapItemBase):
         return self._status
 
     def __vibe(self):
+        # grow
         if self._status == TreeStatus.IMMATURE:
-            self._progress_to_maturity += 1 / (2 * MINS_IN_YEAR)
-            if self._progress_to_maturity >= 1:
+            self._progress_to_maturity += 100 / (2 * MINS_IN_YEAR)
+            if self._progress_to_maturity >= 100:
                 self._status = TreeStatus.MATURE
-        else:
-            map = self._state.map
-            occupied_locs = map.occupied_locs.get_all_occupied_locs()
-            free_adjacent_locs = set(self._get_adjacent_locs()) - occupied_locs
-            if len(free_adjacent_locs) == 0:
-                return
-            if random.uniform(0, 1) < 1 / (2* MINS_IN_YEAR):
-                loc = random.choice(list(free_adjacent_locs))
-                Tree(self._state, loc[0], loc[1], TreeStatus.IMMATURE)
+
+        # spread babies
+        map = self._state.map
+        occupied_locs = map.occupied_locs.get_all_occupied_locs()
+        free_adjacent_locs = set(self._get_adjacent_locs()) - occupied_locs
+        if len(free_adjacent_locs) == 0:
+            return
+        if random.uniform(0, 1) < 1 / MINS_IN_YEAR:
+            loc = random.choice(list(free_adjacent_locs))
+            Tree(self._state, loc[0], loc[1], 0)
 
     def get_info(self):
         info = super().get_info()
