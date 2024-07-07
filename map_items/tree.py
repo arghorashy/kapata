@@ -5,7 +5,7 @@ from resource_storage import ResourceType
 from utils import CharMap
 from enum import Enum
 
-from world_clock import MINS_IN_YEAR
+from world_clock import DAYS_IN_YEAR
 
 colour = ColorRGB(5, 97, 23)
 coloured_immature_char = f"{colour}t{colour.OFF}"
@@ -24,7 +24,7 @@ class Tree(MapItemBase):
         self._progress_to_maturity = maturity
         self._hitpoints = 100
 
-        self._state.clock.on_tick(self.__vibe)
+        self._state.clock.on_new_day(self.__vibe)
 
     def cut(self, progress_percentage: float) -> bool:
         self._hitpoints -= progress_percentage
@@ -40,7 +40,7 @@ class Tree(MapItemBase):
     def __vibe(self):
         # grow
         if self._status == TreeStatus.IMMATURE:
-            self._progress_to_maturity += 100 / (2 * MINS_IN_YEAR)
+            self._progress_to_maturity += 100 / (2 * DAYS_IN_YEAR)
             if self._progress_to_maturity >= 100:
                 self._status = TreeStatus.MATURE
 
@@ -50,7 +50,7 @@ class Tree(MapItemBase):
         free_adjacent_locs = set(self._get_adjacent_locs()) - occupied_locs
         if len(free_adjacent_locs) == 0:
             return
-        if random.uniform(0, 1) < 1 / MINS_IN_YEAR:
+        if random.uniform(0, 1) < 1 / DAYS_IN_YEAR:
             loc = random.choice(list(free_adjacent_locs))
             Tree(self._state, loc[0], loc[1], 0)
 

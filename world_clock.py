@@ -19,6 +19,7 @@ MONTHS_IN_YEAR = 12
 MINS_IN_DAY = MINS_IN_HOUR * HOURS_IN_DAYS
 MINS_IN_MONTH = MINS_IN_DAY * DAYS_IN_MONTH
 MINS_IN_YEAR = MINS_IN_MONTH * MONTHS_IN_YEAR
+DAYS_IN_YEAR = DAYS_IN_MONTH * MONTHS_IN_YEAR
 
 class Clock:
     def __init__(self, state: State):
@@ -57,19 +58,24 @@ class Clock:
             self._emitter.emit('hour', timestep=self._timestep)
         if self._timestep % MINS_IN_DAY == 0:
             self._emitter.emit('new_day', timestep=self._timestep)
+        if self._timestep % MINS_IN_MONTH == 0:
+            self._emitter.emit('month', timestep=self._timestep)
 
     def on_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('tick', callback, with_args)
 
     def on_quarter_tick(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('quarter_tick', callback, with_args)
-    
-    def on_hour(self, callback, with_args: bool = False) -> EmitterTokenBase:
-        return self._emitter.listen('hour', callback, with_args)
 
     def on_new_day(self, callback, with_args: bool = False) -> EmitterTokenBase:
         return self._emitter.listen('new_day', callback, with_args)
-    
+
+    def on_hour(self, callback, with_args: bool = False) -> EmitterTokenBase:
+        return self._emitter.listen('hour', callback, with_args)
+
+    def on_month(self, callback, with_args: bool = False) ->EmitterTokenBase:
+        return self._emitter.listen('month', callback, with_args)
+
     def on_rerender_for_user_input(self, callback) -> EmitterTokenBase:
         return self._emitter.listen('rerender_for_user_input', callback, True, True)
     
