@@ -8,41 +8,41 @@ from persistence import FullState, save, load
 clock_tick_duration_ms = 600
 
 def build_new_state() -> FullState:
-    state = State()
-    renderer = Renderer(state)
-    mastermind = Mastermind(state)
-    state.clock.on_hour(lambda: save((state, renderer, mastermind)))
-    return (state, renderer, mastermind)
+  state = State()
+  renderer = Renderer(state)
+  mastermind = Mastermind(state)
+  state.clock.on_hour(lambda: save((state, renderer, mastermind)))
+  return (state, renderer, mastermind)
 
 args = sys.argv
 
 full_state = None
 if len(args) > 1:
-    for ii in range(1, len(args)):
-        arg = args[ii]
-        if arg == '--load':
-            full_state = load()
-        elif arg == '--dev':
-            clock_tick_duration_ms = 50
-        else:
-            print('Use argument `--dev` to run in accelerated mode.')
-            print('Use argument `--load` to load a saved run.')
-            exit(-1)
+  for ii in range(1, len(args)):
+    arg = args[ii]
+    if arg == '--load':
+      full_state = load()
+    elif arg == '--dev':
+      clock_tick_duration_ms = 50
+    else:
+      print('Use argument `--dev` to run in accelerated mode.')
+      print('Use argument `--load` to load a saved run.')
+      exit(-1)
 if full_state is None:
-    full_state = build_new_state()
+  full_state = build_new_state()
 
 if full_state is None:
-    exit(-2)
+  exit(-2)
 
 # Turn echo back on so you can see what you're typing
 # in the terminal once the program ends
 def exit_handler():
-    if full_state is not None:
-        save(full_state)
-    os.system('stty sane')
+  if full_state is not None:
+    save(full_state)
+  os.system('stty sane')
 
 atexit.register(exit_handler)
 
 while True:
-    full_state[0].clock.run_clock(clock_tick_duration_ms)
-    
+  full_state[0].clock.run_clock(clock_tick_duration_ms)
+
