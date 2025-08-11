@@ -7,6 +7,7 @@ class ResourceType(Enum):
     FISH = 2
     SIMPLE_MEAL = 3
     WOOL = 4
+    CLOTHES = 5
 
 
 ResourceNames: Mapping[ResourceType, str] = {
@@ -14,6 +15,7 @@ ResourceNames: Mapping[ResourceType, str] = {
     ResourceType.FISH: "fish",
     ResourceType.SIMPLE_MEAL: "simple_meal",
     ResourceType.WOOL: "wool",
+    ResourceType.CLOTHES: "clothes",
 }
 
 

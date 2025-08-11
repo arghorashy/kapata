@@ -4,16 +4,25 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from map_items.creature import Creature
+from resource_storage import ResourceType
 from utils import CharMap, nonethrows
+from world_clock import MINS_IN_YEAR
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
     from jobs.job import JobBase
 
 
+CLOTHES_DURABILITY_MINS = MINS_IN_YEAR / 2
+
+
 class Villager(Creature):
     def __init__(self, state, x, y, **kwargs):
         super().__init__(state, x, y, **kwargs)
+
+        # Clothing state
+        self._wearing_clothes = False
+        self._clothes_wear_timer = 0  # Tracks how long clothes have been worn
 
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
@@ -35,6 +44,9 @@ class Villager(Creature):
         if busy:
             return
 
+        # Manage clothing needs
+        self._manage_clothing()
+
         job = self.get_nullable_job()
         if job is not None:
             self._log_activity(job.get_job_name().lower())
@@ -49,3 +61,45 @@ class Villager(Creature):
     def _on_sleep(self) -> None:
         super()._on_sleep()
         self.unassign_job()
+
+    def _manage_clothing(self) -> None:
+        """Handle clothing needs - put on clothes if needed, wear out old clothes"""
+        # Check if we need to put on clothes
+        if not self._wearing_clothes:
+            self._try_put_on_clothes()
+            return
+
+        self._clothes_wear_timer += 1
+
+        if self._clothes_wear_timer >= CLOTHES_DURABILITY_MINS:
+            # Clothes are worn out
+            self._wearing_clothes = False
+            self._clothes_wear_timer = 0
+
+    def _try_put_on_clothes(self) -> None:
+        """Try to put on clothes from storage"""
+        storage = self._state.storage
+        clothes_available = storage.get_amount(ResourceType.CLOTHES)
+
+        if clothes_available > 0:
+            # Take one set of clothes from storage
+            storage.increment_resource(ResourceType.CLOTHES, -1)
+            self._wearing_clothes = True
+            self._clothes_wear_timer = 0
+
+    def is_wearing_clothes(self) -> bool:
+        """Check if villager is currently wearing clothes"""
+        return self._wearing_clothes
+
+    def get_clothing_status(self) -> dict:
+        """Get clothing status for debugging"""
+        return {
+            "wearing_clothes": self._wearing_clothes,
+            "clothes_wear_timer": self._clothes_wear_timer,
+            "clothes_durability_mins": CLOTHES_DURABILITY_MINS,
+            "clothes_remaining_mins": (
+                max(0, CLOTHES_DURABILITY_MINS - self._clothes_wear_timer)
+                if self._wearing_clothes
+                else 0
+            ),
+        }

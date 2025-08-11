@@ -20,6 +20,7 @@ class JobPriority(IntEnum):
     COOKING = auto()
     HUNTING = auto()
     IMPORTANT_HAULING = auto()
+    TAILORING = auto()
     ANIMAL_TENDING = auto()
     CONSTRUCTING = auto()
     WOOD_CHOPPING = auto()
