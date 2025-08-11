@@ -1,3 +1,34 @@
+
+
+[EXECUTION INSTRUCTIONS]
+1. Create venv: python3 -m venv .venv
+2. Activate venv: source .venv/bin/activate
+3. Install requirements: python -m pip install -r requirements.txt
+4. Run the game: python main.py
+
+[INSTALLING PACKAGES]
+1. Ensure you have activated the environment.
+2. python -m pip install <package name>
+3. Make sure to add the package to the requirements.txt file:
+  python -m pip freeze > requirements.txt
+
+[ISORT]
+
+For sorting imports, we should have isort installed so that imports are sorted
+on save and before committing. 
+
+Here is a list of commands, in case you want to do sort-related tasks manually:
+# Check what needs fixing
+isort --check-only .
+
+# See what would change
+isort --diff .
+
+# Fix everything
+isort .
+
+[DEPRECATED] - Not sure why I set this up, but we don't need it anymore.
+
 We ran 
   python3 -m pip install --user pipenv
 to set things up so that, in addtion to 
