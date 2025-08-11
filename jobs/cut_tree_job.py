@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from map_items.tree import Tree, TreeStatus
-from selectors.tree_selectors import get_trees_without_cut_jobs
+from state_selectors.tree_selectors import get_trees_without_cut_jobs
 from utils import get_closest_map_item, nonethrows
 from map_items.villager import Villager
 from .job import JobBase, JobPriority

@@ -6,8 +6,8 @@ from map_items.fire import Fire, FireStatus
 from jobs.fishing_job import FishingJob
 from job_mgmt.get_building_jobs import get_building_jobs
 from map_items.house import House
-from selectors.map_item_selectors import get_map_items_by_type
-from selectors.villager_selectors import get_idle_villagers
+from state_selectors.map_item_selectors import get_map_items_by_type
+from state_selectors.villager_selectors import get_idle_villagers
 from resource_storage import ResourceType
 from jobs.shear_sheep_job import ShearSheepJob
 from map_items.villager import Villager

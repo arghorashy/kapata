@@ -1,8 +1,8 @@
 import random
 from custom_logging import debug_log
 from map_items.fire import Fire
-from selectors.map_item_selectors import get_map_items_by_type
-from selectors.position_selectors import get_closest_water_position, get_valid_positions
+from state_selectors.map_item_selectors import get_map_items_by_type
+from state_selectors.position_selectors import get_closest_water_position, get_valid_positions
 from .map_item_base import MapItemBase
 from resource_storage import ResourceType
 from utils import CharMap, are_coords_adjacent, calc_success_by_percentage, get_closest_map_item, get_direction, nonethrows, add_coords, Coords

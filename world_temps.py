@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from map_items.fire import Fire, FireStatus
-from selectors.map_item_selectors import get_map_items_by_type
+from state_selectors.map_item_selectors import get_map_items_by_type
 from utils import Coords, get_locs_n_spaces_away
 
 # Needed to avoid circular dependencies due to type hints.

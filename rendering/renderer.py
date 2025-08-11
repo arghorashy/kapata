@@ -2,7 +2,7 @@ from custom_logging import debug_log
 from emitter_token import EmitterTokenBase
 from .app_canvas import AppCanvas
 from cursor_mgr import CursorMgr
-from selectors.map_item_selectors import get_map_items_by_type, get_static_map_items
+from state_selectors.map_item_selectors import get_map_items_by_type, get_static_map_items
 from user_input_handler import AppMode
 from utils import CharMap, nonethrows
 from world_state import State

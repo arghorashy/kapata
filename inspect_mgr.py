@@ -1,7 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 from map_items.map_item_base import MapItemInfo
-from selectors.map_item_selectors import get_items_by_loc
+from state_selectors.map_item_selectors import get_items_by_loc
 from utils import Coords
 from typing import TYPE_CHECKING
 
