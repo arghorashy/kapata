@@ -84,6 +84,10 @@ class Clock:
     def on_rerender_for_user_input(self, callback) -> EmitterTokenBase:
         return self._emitter.listen("rerender_for_user_input", callback, True, True)
 
+    def get_time(self) -> int:
+        """Get the current simulation time in minutes."""
+        return int(self._timestep)
+
     def get_hours(self) -> float:
         return self._timestep % MINS_IN_DAY / MINS_IN_HOUR
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from map_items.creature import Creature
+from personality import Personality, SocialOpinion
 from resource_storage import ResourceType
 from utils import CharMap, nonethrows
 from world_clock import MINS_IN_YEAR
@@ -24,6 +25,11 @@ class Villager(Creature):
         self._wearing_clothes = False
         self._clothes_wear_timer = 0  # Tracks how long clothes have been worn
 
+        # Social state
+        self.personality = Personality()  # Random personality
+        self.social_opinions = {}  # Dict of villager_id -> SocialOpinion
+        self.last_social_time = 0  # When they last socialized
+
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
 
@@ -36,6 +42,17 @@ class Villager(Creature):
 
     def get_job(self) -> JobBase:
         return nonethrows(self.get_nullable_job())
+
+    def is_socializing(self) -> bool:
+        """Check if this villager is participating in a social interaction."""
+        # Check if this villager is referenced in any active social job
+        all_jobs = self._state.jobs.get_jobs()
+        for job in all_jobs:
+            if hasattr(job, "villager1_ref") and hasattr(job, "villager2_ref"):
+                # This is a social job
+                if job.villager1_ref == self or job.villager2_ref == self:
+                    return True
+        return False
 
     def get_shortname(self) -> str:
         return "V{}".format(str(self.get_id()))

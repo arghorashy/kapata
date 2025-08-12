@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING
 
 from job_mgmt.job_ledger import JobLedgerAPI
 from map_items.map_item_base import MapItemBase
-from map_items.villager import Villager
 from utils import nonethrows
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:
+    from map_items.villager import Villager
     from world_state import State
 
 
@@ -58,13 +58,14 @@ class JobBase:
     ):
         self._state = state
         self._total_duration_mins = total_duration_mins
+        # Don't read this directly, use get_effective_priority() instead
         self._priority = priority
         self._target_item: MapItemBase | None = target_item
-        self._villager: Villager | None = None
+        self._villager: "Villager" | None = None
         self._exclude_target_from_hash = exclude_target_from_hash
         self._not_disposable = not_disposable
 
-    def assign(self, villager: Villager):
+    def assign(self, villager: "Villager"):
         JobBase.get_job_ledger_api().assign_job(villager, self)
         self.update_job_for_assignment(villager)
 
@@ -72,7 +73,7 @@ class JobBase:
         JobBase.get_job_ledger_api().unassign_job(self)
         self.update_job_for_unassignment()
 
-    def update_job_for_assignment(self, villager: Villager):
+    def update_job_for_assignment(self, villager: "Villager"):
         self._villager = villager
 
     def update_job_for_unassignment(self):
@@ -90,7 +91,13 @@ class JobBase:
     def get_job_name(self) -> str:
         raise Exception("get_job_name() not implemented.")
 
-    def get_assignee(self) -> Villager | None:
+    def get_effective_priority(self) -> JobPriority:
+        """Get the effective priority considering any dynamic overrides."""
+        if hasattr(self, "get_dynamic_priority"):
+            return self.get_dynamic_priority()
+        return self._priority
+
+    def get_assignee(self) -> "Villager" | None:
         return self._villager
 
     def remove(self):

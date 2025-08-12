@@ -13,7 +13,6 @@ from map_items.fire import Fire
 from map_items.house import House
 from map_items.sheep import Sheep
 from map_items.tree import Tree, TreeStatus
-from map_items.villager import Villager
 from resource_storage import ResourceStorage
 from user_input_handler import UserInputHandler
 from weather import Weather
@@ -45,6 +44,9 @@ class State:
         # on to a ref here to recover from saves. (See reinit.)
         self._jobs_DONT_USE = job_ledger_api
         JobBase.set_job_ledger_api(job_ledger_api)
+
+        # Import Villager here to avoid circular dependency
+        from map_items.villager import Villager
 
         Villager(self, 15, 15)
         Villager(self, 16, 15)

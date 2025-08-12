@@ -36,6 +36,13 @@ def are_coords_adjacent(coords1: Coords, coords2: Coords) -> bool:
     return dx <= 1 and dy <= 1
 
 
+def manhattan_distance(coords1: Coords, coords2: Coords) -> int:
+    """Calculate Manhattan distance between two coordinate tuples."""
+    dx = abs(coords1[0] - coords2[0])
+    dy = abs(coords1[1] - coords2[1])
+    return dx + dy
+
+
 def get_direction(src: Coords, dest: Coords) -> Coords:
     dx = sign(dest[0] - src[0])
     dy = sign(dest[1] - src[1])

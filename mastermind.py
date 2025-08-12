@@ -4,6 +4,7 @@ from managers import (
     FireManager,
     FoodManager,
     SheepManager,
+    SocialManager,
     WoodManager,
 )
 from state_selectors.villager_selectors import get_idle_villagers
@@ -21,6 +22,7 @@ class Mastermind:
         self._sheep_manager = SheepManager(state)
         self._building_manager = BuildingManager(state)
         self._clothing_manager = ClothingManager(state)
+        self._social_manager = SocialManager(state)
 
         self._state.clock.on_tick(self._plan)
 
@@ -37,6 +39,7 @@ class Mastermind:
         self._sheep_manager.manage()
         self._building_manager.manage()
         self._clothing_manager.manage()
+        self._social_manager.manage()
 
     def _plan_job_assignments(self):
         """Assign available jobs to idle villagers based on priority"""
@@ -44,7 +47,7 @@ class Mastermind:
         villagers = get_idle_villagers(self._state)
         jobs = state.jobs.get_unassigned_jobs()
         jobs = list(jobs)
-        jobs.sort(key=lambda job: int(job._priority), reverse=True)
+        jobs.sort(key=lambda job: int(job.get_effective_priority()), reverse=True)
 
         for villager in villagers:
             if villager._is_asleep:
@@ -52,3 +55,7 @@ class Mastermind:
             if len(jobs) > 0:
                 job = jobs.pop()
                 job.assign(villager)
+
+    def set_social_debugger(self, debugger):
+        """Set the debugger for the social manager."""
+        self._social_manager.set_debugger(debugger)
