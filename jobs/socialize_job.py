@@ -36,6 +36,7 @@ class SocializeJob(JobBase):
             total_duration_mins=5,  # Base duration, will be adjusted
             # default low priority, can be increased if desperate
             priority=JobPriority.BUSY_WORK,
+            not_disposable=True,
             **kwargs,
         )
         self.villager1_id = villager1_id
@@ -69,7 +70,7 @@ class SocializeJob(JobBase):
         # If very desperate (high willingness), temporarily boost priority
         if max_willingness > 2.0:  # Very high willingness (desperate)
             return JobPriority.FIRE_TENDING  # Override even urgent tasks
-        elif max_willingness > 1.5:  # High willingness (needy)
+        elif max_willingness > 1:  # High willingness (needy)
             return JobPriority.COOKING  # Override normal tasks
 
         return self._priority  # Normal priority when not desperate
@@ -100,19 +101,25 @@ class SocializeJob(JobBase):
 
     def tick(self):
         """Progress the socialization."""
+        # Only proceed if we have a villager assigned to this job
+        if not self._villager:
+            return
+
+        # Check if both villagers are still available
         if not (self.villager1_ref and self.villager2_ref):
+            self.remove()  # Remove job if villagers are not available
             return
 
         # Check if villagers are close enough to socialize (adjacent or closer)
         villager1_loc = self.villager1_ref.get_loc()
         villager2_loc = self.villager2_ref.get_loc()
 
-        # If villagers are not close enough, they need to walk towards each other
+        # If villagers are not close enough, the assigned villager should walk towards the other
         if not self._are_villagers_close_enough(villager1_loc, villager2_loc):
-            self.villager1_ref.walk_towards(villager2_loc)
-            # Only make villager2 walk if they're not busy with another job
-            villager2_job = self._state.jobs.get_job_by_villager(self.villager2_ref)
-            if villager2_job is None:
+            # Only the assigned villager should walk
+            if self._villager == self.villager1_ref:
+                self.villager1_ref.walk_towards(villager2_loc)
+            elif self._villager == self.villager2_ref:
                 self.villager2_ref.walk_towards(villager1_loc)
             return
 
@@ -223,4 +230,15 @@ class SocializeJob(JobBase):
         return "Socializing"
 
     def __repr__(self):
-        return f"SocializeJob(v1={self.villager1_id}, v2={self.villager2_id}, duration={self._total_duration_mins})"
+        return [
+            self.__class__.__name__,
+            str(self.villager2_ref),
+            str(self.villager1_ref),
+        ]
+
+    def __hash__(self):
+        repr = self.__repr__()
+        if self._exclude_target_from_hash:
+            return hash(repr[0])
+        else:
+            return hash("{}~{}~{}".format(repr[0], repr[1], repr[2]))

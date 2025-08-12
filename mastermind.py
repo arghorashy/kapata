@@ -47,14 +47,19 @@ class Mastermind:
         villagers = get_idle_villagers(self._state)
         jobs = state.jobs.get_unassigned_jobs()
         jobs = list(jobs)
-        jobs.sort(key=lambda job: int(job.get_effective_priority()), reverse=True)
+        jobs.sort(key=lambda job: int(job.get_effective_priority()))
 
+        # This is too special case-y for social jobs.
         for villager in villagers:
             if villager._is_asleep:
                 continue
-            if len(jobs) > 0:
-                job = jobs.pop()
-                job.assign(villager)
+            for i in range(len(jobs)):
+                if hasattr(jobs[i], "villager1_ref"):
+                    if jobs[i].villager1_ref != villager:
+                        continue
+                jobs[i].assign(villager)
+                jobs.remove(jobs[i])
+                break
 
     def set_social_debugger(self, debugger):
         """Set the debugger for the social manager."""

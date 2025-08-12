@@ -51,6 +51,7 @@ class State:
         Villager(self, 15, 15)
         Villager(self, 16, 15)
         Villager(self, 17, 15)
+        Villager(self, 16, 15)
 
         Sheep(self, 12, 12)
         Sheep(self, 16, 10)

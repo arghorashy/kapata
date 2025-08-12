@@ -11,8 +11,9 @@ from world_state import State
 class SocialDebugger:
     """Debug utility for monitoring social dynamics in real-time."""
 
-    def __init__(self, state: State):
+    def __init__(self, state: State, social_manager=None):
         self._state = state
+        self._social_manager = social_manager
         self._log_file = "logs/social.log"
         self._ensure_log_directory()
 
@@ -39,6 +40,12 @@ class SocialDebugger:
         )
         log_lines.append(f"Current game time: {current_time} minutes")
         log_lines.append(f"Total villagers: {len(villagers)}")
+
+        # Count unassigned social jobs
+        unassigned_social_jobs = self._count_unassigned_social_jobs()
+        total_unassigned_jobs = len(self._state.jobs.get_unassigned_jobs())
+        log_lines.append(f"Unassigned social jobs: {unassigned_social_jobs}")
+        log_lines.append(f"Total unassigned jobs: {total_unassigned_jobs}")
         log_lines.append("")
 
         # Individual villager reports
@@ -59,6 +66,27 @@ class SocialDebugger:
         except Exception as e:
             debug_log(f"Warning: Could not write to social log: {e}")
 
+    def _get_relative_job_priorities(
+        self,
+        villager: Villager,
+    ) -> str:
+        villager_id = villager.get_id()
+
+        jobs = self._get_social_jobs(villager)
+        for job in jobs:
+            if job[1] == villager_id:
+                if job[0]._villager == villager:
+                    return "Social job in progress."
+                else:
+                    social_job_priority = job[0].get_effective_priority()
+                    curr_job = villager.get_nullable_job()
+                    if curr_job is None:
+                        other_job_priority = "None"
+                    else:
+                        other_job_priority = curr_job.get_effective_priority()
+                    return f"{social_job_priority} / {other_job_priority}"
+        return "No social job."
+
     def _get_villager_social_summary(
         self, villager: Villager, current_time: int, all_villagers: Dict
     ) -> str:
@@ -74,6 +102,9 @@ class SocialDebugger:
             time_since_last_social
         )
 
+        # Check if villager is in a social job and get partner info
+        social_job_info = self._get_social_job_info(villager, current_willingness)
+
         # Get opinion summary
         opinion_summary = self._get_opinion_summary(villager)
 
@@ -85,7 +116,9 @@ class SocialDebugger:
             f"  Current activity: {current_activity}",
             f"  Base openness: {base_openness:.3f}",
             f"  Time since last social: {time_since_last_social} minutes",
+            f"  Likelihood to create job / job: {social_job_info}",
             f"  Current willingness: {current_willingness:.3f}",
+            f"  Social job priority vs. curr job priority: {self._get_relative_job_priorities(villager)}",
             f"  Social opinions: {opinion_summary}",
             f"  Compatibility: {compatibility_summary}",
         ]
@@ -152,6 +185,53 @@ class SocialDebugger:
             summary += f" | Opinion change: {interaction['opinion_change']:+d}"
 
         return summary
+
+    def _get_social_jobs(self, villager: Villager):
+        jobs = []
+
+        # Get information about any social job this villager is participating in,
+        # if there isn't any, show the likelihood to spawn social job.
+        villager_id = villager.get_id()
+
+        # Check all jobs to find social jobs involving this villager
+        all_jobs = self._state.jobs.get_jobs()
+        for job in all_jobs:
+            if hasattr(job, "villager1_id") and hasattr(job, "villager2_id"):
+                # This is a social job
+                jobs.append((job, job.villager1_id, job.villager2_id))
+
+        return jobs
+
+    def _get_social_job_info(
+        self, villager: Villager, current_willingness: float
+    ) -> str:
+        villager_id = villager.get_id()
+        jobs = self._get_social_jobs(villager)
+
+        for job in jobs:
+            if job[1] == villager_id:
+                return f"Socializing with Villager {job[2]} (initiator)"
+            elif job[2] == villager_id:
+                return f"Socializing with Villager {job[1]} (partner)"
+
+        # Calculate should_socialize likelihood using social manager helper
+        if self._social_manager:
+            should_socialize_likelihood = (
+                self._social_manager.calculate_socialize_likelihood(current_willingness)
+            )
+            return f"{should_socialize_likelihood:.3f} ({should_socialize_likelihood*100:.1f}%)"
+        else:
+            # Fallback if social manager not available
+            return "Social Manager not available"
+
+    def _count_unassigned_social_jobs(self) -> int:
+        """Count how many unassigned social jobs exist."""
+        unassigned_jobs = self._state.jobs.get_unassigned_jobs()
+        count = 0
+        for job in unassigned_jobs:
+            if hasattr(job, "villager1_id") and hasattr(job, "villager2_id"):
+                count += 1
+        return count
 
     def record_interaction(
         self,

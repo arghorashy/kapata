@@ -48,10 +48,12 @@ class Villager(Creature):
         # Check if this villager is referenced in any active social job
         all_jobs = self._state.jobs.get_jobs()
         for job in all_jobs:
-            if hasattr(job, "villager1_ref") and hasattr(job, "villager2_ref"):
-                # This is a social job
-                if job.villager1_ref == self or job.villager2_ref == self:
+            if hasattr(job, "villager1_ref"):
+                if job.villager1_ref == self and job._villager == self:
                     return True
+                if hasattr(job, "villager2_ref"):
+                    if job._villager is not None and job.villager2_ref == self:
+                        return True
         return False
 
     def get_shortname(self) -> str:

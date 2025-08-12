@@ -38,6 +38,8 @@ class SocialManager(ManagerBase):
 
         # Find villagers who want to socialize
         for villager_id, villager in all_villagers.items():
+            if self._has_socializing_job(villager_id):
+                continue
 
             # Check if this villager wants to socialize
             current_willingness = villager.personality.get_willingness_to_socialize(
@@ -51,51 +53,30 @@ class SocialManager(ManagerBase):
                 partner_id = self.find_social_partner(
                     villager_id, all_villagers, current_time
                 )
-
                 if partner_id is not None:
-                    # Check if this pair is already socializing
-                    existing_jobs = self._state.jobs.get_jobs()
-                    for job in existing_jobs:
-                        if (
-                            hasattr(job, "villager1_id")
-                            and hasattr(job, "villager2_id")
-                            and (
-                                (
-                                    job.villager1_id == villager_id
-                                    and job.villager2_id == partner_id
-                                )
-                                or (
-                                    job.villager1_id == partner_id
-                                    and job.villager2_id == villager_id
-                                )
-                            )
-                        ):
-                            break  # Already socializing
-                    else:
-                        # Create new socialization job
-                        partner = all_villagers.get(partner_id)
-                        socialize_job = self.create_socialize_job(
-                            villager1_id=villager_id,
-                            villager2_id=partner_id,
-                            villager1_ref=villager,
-                            villager2_ref=partner,
+
+                    # Create new socialization job
+                    partner = all_villagers.get(partner_id)
+                    socialize_job = self.create_socialize_job(
+                        villager1_id=villager_id,
+                        villager2_id=partner_id,
+                        villager1_ref=villager,
+                        villager2_ref=partner,
+                    )
+                    self._state.jobs.add_job(socialize_job)
+
+                    # Initialize opinions if they don't exist
+                    if not hasattr(villager, "social_opinions"):
+                        villager.social_opinions = {}
+                    if partner_id not in villager.social_opinions:
+                        villager.social_opinions[partner_id] = SocialOpinion(partner_id)
+
+                    if not hasattr(partner, "social_opinions"):
+                        partner.social_opinions = {}
+                    if villager_id not in partner.social_opinions:
+                        partner.social_opinions[villager_id] = SocialOpinion(
+                            villager_id
                         )
-                        self._state.jobs.add_job(socialize_job)
-
-                        # Initialize opinions if they don't exist
-                        if not hasattr(villager, "social_opinions"):
-                            villager.social_opinions = {}
-                        if partner_id not in villager.social_opinions:
-                            villager.social_opinions[partner_id] = SocialOpinion(
-                                partner_id
-                            )
-
-                        if not hasattr(partner, "social_opinions"):
-                            partner.social_opinions = {}
-                        if villager_id not in partner.social_opinions:
-                            partner.social_opinions[villager_id] = SocialOpinion(
-                                villager_id
-                            )
 
     def calculate_interaction_duration(
         self,
@@ -187,15 +168,17 @@ class SocialManager(ManagerBase):
 
         return final_change
 
+    def calculate_socialize_likelihood(self, current_willingness: float) -> float:
+        """Calculate the likelihood that a villager will want to socialize."""
+        return current_willingness * 0.1  # 10% max chance per tick
+
     def should_socialize(
-        self, villager_openness: float, current_time: int, last_social_time: int
+        self, current_willingness: float, current_time: int, last_social_time: int
     ) -> bool:
         """Determine if a villager wants to socialize."""
-        # Calculate current willingness considering time since last socialization
-        time_since_last = current_time - last_social_time
-
-        # Base probability based on willingness (which includes time factor)
-        base_probability = villager_openness * 0.1  # 10% max chance per tick
+        return True
+        # Base probability based on current willingness (which already includes time factor)
+        base_probability = self.calculate_socialize_likelihood(current_willingness)
 
         # Random chance
         random_chance = random.random()
@@ -226,9 +209,9 @@ class SocialManager(ManagerBase):
             if other_id == villager_id:
                 continue
 
-            # Check if the other villager is already socializing
-            if self._is_villager_socializing(other_id):
-                continue  # Skip villagers who are already socializing
+            # Check if the other villager is already part of a socializing job
+            if self._has_socializing_job(other_id):
+                continue
 
             # Calculate distance factor (closer = higher chance, but not required)
             distance = manhattan_distance(villager.get_loc(), other_villager.get_loc())
@@ -296,7 +279,7 @@ class SocialManager(ManagerBase):
         # Fallback to random selection if something goes wrong
         return random.choice(list(potential_partners))[0]
 
-    def _is_villager_socializing(self, villager_id: int) -> bool:
+    def _has_socializing_job(self, villager_id: int) -> bool:
         """Check if a villager is already assigned to a social job."""
         existing_jobs = self._state.jobs.get_jobs()
         for job in existing_jobs:
