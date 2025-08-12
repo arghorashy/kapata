@@ -14,9 +14,7 @@ from utils import (
     add_coords,
     are_coords_adjacent,
     calc_success_by_percentage,
-    get_closest_map_item,
     get_direction,
-    nonethrows,
 )
 from world_clock import MINS_IN_DAY, MINS_IN_HOUR
 

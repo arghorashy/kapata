@@ -4,7 +4,6 @@ Handles personality generation and compatibility calculation.
 """
 
 import random
-from typing import Dict, List, Tuple
 
 
 class Personality:

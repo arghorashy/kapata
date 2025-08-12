@@ -1,7 +1,6 @@
 from colorist import ColorRGB
 
 from cursor_mgr import CursorMgr
-from custom_logging import debug_log
 from emitter_token import EmitterTokenBase
 from map_items.creature import Creature
 from state_selectors.map_item_selectors import (

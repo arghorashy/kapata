@@ -3,15 +3,16 @@ Social manager for coordinating social activities across the village.
 """
 
 import random
-from typing import TYPE_CHECKING, Dict
+from typing import TYPE_CHECKING
 
 from jobs.socialize_job import SocializeJob
+from map_items.villager import Villager
 from personality import Personality, SocialOpinion
+from state_selectors.map_item_selectors import get_map_items_by_type
 from utils import manhattan_distance
 
 if TYPE_CHECKING:
     from world_state import State
-    from map_items.villager import Villager
 
 from .manager_base import ManagerBase
 
@@ -32,8 +33,6 @@ class SocialManager(ManagerBase):
     def _create_social_jobs(self) -> None:
         """Create social jobs for villagers who want to socialize."""
         current_time = self._state.clock.get_time()
-        from map_items.villager import Villager
-        from state_selectors.map_item_selectors import get_map_items_by_type
 
         all_villagers = get_map_items_by_type(self._state, Villager)
 
@@ -206,7 +205,7 @@ class SocialManager(ManagerBase):
     def find_social_partner(
         self,
         villager_id: int,
-        all_villagers: Dict,
+        all_villagers: dict,
         current_time: int,
         max_distance: int = 10,
     ) -> int:

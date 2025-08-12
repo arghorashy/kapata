@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from map_items.creature import Creature
 from personality import Personality, SocialOpinion
 from resource_storage import ResourceType
-from utils import CharMap, nonethrows
+from utils import nonethrows
 from world_clock import MINS_IN_YEAR
 
 # Needed to avoid circular dependencies due to type hints.

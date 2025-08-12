@@ -5,7 +5,7 @@ from custom_logging import debug_log
 from invocation_skipper import InvocationSkipper
 from map_items.creature import Creature
 from resource_storage import ResourceType
-from utils import CharMap, calc_success_by_percentage
+from utils import CharMap
 
 
 class Sheep(Creature):

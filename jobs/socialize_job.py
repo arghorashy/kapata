@@ -5,7 +5,6 @@ Socialization job for villagers to interact with each other.
 from typing import TYPE_CHECKING
 
 from jobs.job import JobBase, JobPriority
-from state_selectors.map_item_selectors import get_map_items_by_type
 
 if TYPE_CHECKING:
     from managers.social_manager import SocialManager

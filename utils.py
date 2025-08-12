@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from math import dist as math_dist
 from random import uniform as random_uniform
-from typing import TYPE_CHECKING, Mapping, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
 # Needed to avoid circular dependencies due to type hints.
 if TYPE_CHECKING:

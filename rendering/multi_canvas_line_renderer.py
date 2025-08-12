@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from custom_logging import debug_log
 from utils import Coords
 
 # Needed to avoid circular dependencies due to type hints.

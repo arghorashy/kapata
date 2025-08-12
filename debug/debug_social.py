@@ -1,6 +1,6 @@
 from datetime import datetime
 import os
-from typing import Dict, List
+from typing import Dict
 
 from custom_logging import debug_log
 from map_items.villager import Villager

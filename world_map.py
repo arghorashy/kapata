@@ -1,6 +1,3 @@
-from typing import Dict, Set
-
-from custom_logging import debug_log
 from default_world_map import default_world_map
 from map_items.map_item_base import MapItemBase
 from occupied_locs import OccupiedLocs

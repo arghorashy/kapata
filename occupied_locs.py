@@ -1,6 +1,3 @@
-from typing import Dict, Set
-
-from custom_logging import debug_log
 from map_items.map_item_base import MapItemBase
 from utils import Coords
 
@@ -40,7 +37,7 @@ class OccupiedLocs:
                 return False
         return True
 
-    def get_all_occupied_locs(self) -> Set[Coords]:
+    def get_all_occupied_locs(self) -> set:
         return set(self._occupied_locs.keys())
 
     def get_all_ids_in_loc(self, loc: Coords) -> list[int]:
