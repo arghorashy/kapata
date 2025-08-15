@@ -32,17 +32,6 @@ class Personality:
         compatibility = 1.0 - (ones_count / 16.0)
         return compatibility
 
-    def get_willingness_to_socialize(self, time_since_last_socialization: int) -> float:
-        """Get current willingness to socialize considering time since last interaction."""
-        # Base openness from personality
-        base_willingness = self.get_base_openness()
-
-        # Time factor: willingness grows over time without socialization
-        # Max 3x multiplier to prevent it from becoming too dominant
-        time_multiplier = min(3.0, 1.0 + (time_since_last_socialization / 1000))
-
-        return base_willingness * time_multiplier
-
     def __repr__(self) -> str:
         return f"Personality({self.value:016b})"
 

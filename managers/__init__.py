@@ -4,7 +4,6 @@ from .fire_manager import FireManager
 from .food_manager import FoodManager
 from .manager_base import ManagerBase
 from .sheep_manager import SheepManager
-from .social_manager import SocialManager
 from .wood_manager import WoodManager
 
 __all__ = [
@@ -14,6 +13,5 @@ __all__ = [
     "FoodManager",
     "ManagerBase",
     "SheepManager",
-    "SocialManager",
     "WoodManager",
 ]

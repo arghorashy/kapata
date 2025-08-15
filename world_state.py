@@ -14,6 +14,7 @@ from map_items.house import House
 from map_items.sheep import Sheep
 from map_items.tree import Tree, TreeStatus
 from resource_storage import ResourceStorage
+from social_registry import SocialRegistry
 from user_input_handler import UserInputHandler
 from weather import Weather
 from world_clock import Clock
@@ -44,6 +45,8 @@ class State:
         # on to a ref here to recover from saves. (See reinit.)
         self._jobs_DONT_USE = job_ledger_api
         JobBase.set_job_ledger_api(job_ledger_api)
+
+        self.social_registry = SocialRegistry(self)
 
         # Import Villager here to avoid circular dependency
         from map_items.villager import Villager

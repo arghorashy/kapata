@@ -1,6 +1,7 @@
 # Needed to avoid circular dependencies due to type hints.
 from __future__ import annotations
 
+import math
 from math import dist as math_dist
 from random import uniform as random_uniform
 from typing import TYPE_CHECKING, TypeAlias, TypeVar
@@ -120,3 +121,14 @@ def clamp(n: float, min: float, max: float) -> float:
         return max
     else:
         return n
+
+
+def get_scurve_value(
+    x: float, min: float = 1, max: float = 1, x_for_halfway: float = 0.5
+) -> float:
+    """
+    Returns a value between min and max based on the input x.
+    The curve is a sigmoid function that starts at min, ends at max, and
+    passes through (x_for_halfway, (min + max) / 2).
+    """
+    return min + (max - min) / (1 + math.exp(-(x - x_for_halfway)))

@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from instincts import ClothingInstinct, SocialInstinct
 from map_items.creature import Creature
-from personality import Personality, SocialOpinion
 from resource_storage import ResourceType
-from utils import nonethrows
+from utils import CharMap, nonethrows
 from world_clock import MINS_IN_YEAR
 
 # Needed to avoid circular dependencies due to type hints.
@@ -21,14 +21,9 @@ class Villager(Creature):
     def __init__(self, state, x, y, **kwargs):
         super().__init__(state, x, y, **kwargs)
 
-        # Clothing state
-        self._wearing_clothes = False
-        self._clothes_wear_timer = 0  # Tracks how long clothes have been worn
-
-        # Social state
-        self.personality = Personality()  # Random personality
-        self.social_opinions = {}  # Dict of villager_id -> SocialOpinion
-        self.last_social_time = 0  # When they last socialized
+        # Initialize instincts
+        self.social_instinct = SocialInstinct(self)
+        self.clothing_instinct = ClothingInstinct(self)
 
     def is_idle(self) -> bool:
         return self._state.jobs.is_idle(self)
@@ -44,28 +39,31 @@ class Villager(Creature):
         return nonethrows(self.get_nullable_job())
 
     def is_socializing(self) -> bool:
-        """Check if this villager is participating in a social interaction."""
-        # Check if this villager is referenced in any active social job
-        all_jobs = self._state.jobs.get_jobs()
-        for job in all_jobs:
-            if hasattr(job, "villager1_ref"):
-                if job.villager1_ref == self and job._villager == self:
-                    return True
-                if hasattr(job, "villager2_ref"):
-                    if job._villager is not None and job.villager2_ref == self:
-                        return True
-        return False
+        """Check if this villager is currently socializing."""
+        return self._state.social_registry.is_villager_socializing(str(self.get_id()))
 
     def get_shortname(self) -> str:
         return "V{}".format(str(self.get_id()))
+
+    def is_wearing_clothes(self) -> bool:
+        """Check if villager is currently wearing clothes"""
+        return self.clothing_instinct.is_wearing_clothes()
 
     def _vibe(self, busy: bool):
         if busy:
             return
 
-        # Manage clothing needs
-        self._manage_clothing()
+        # Make surre instincts are handled first
+        self.clothing_instinct.tick()
+        if self.clothing_instinct.is_busy():
+            self._log_activity(self.clothing_instinct.get_activity())
+            return
+        self.social_instinct.tick()
+        if self.social_instinct.is_busy():
+            self._log_activity(self.social_instinct.get_activity())
+            return
 
+        # No systems are busy, check for jobs
         job = self.get_nullable_job()
         if job is not None:
             self._log_activity(job.get_job_name().lower())
@@ -81,44 +79,11 @@ class Villager(Creature):
         super()._on_sleep()
         self.unassign_job()
 
-    def _manage_clothing(self) -> None:
-        """Handle clothing needs - put on clothes if needed, wear out old clothes"""
-        # Check if we need to put on clothes
-        if not self._wearing_clothes:
-            self._try_put_on_clothes()
-            return
+    def _calculate_social_duration(self, other_villager) -> int:
+        """Calculate how long a social interaction should last."""
+        # Use social utils for sophisticated duration calculation
+        import social_utils
 
-        self._clothes_wear_timer += 1
-
-        if self._clothes_wear_timer >= CLOTHES_DURABILITY_MINS:
-            # Clothes are worn out
-            self._wearing_clothes = False
-            self._clothes_wear_timer = 0
-
-    def _try_put_on_clothes(self) -> None:
-        """Try to put on clothes from storage"""
-        storage = self._state.storage
-        clothes_available = storage.get_amount(ResourceType.CLOTHES)
-
-        if clothes_available > 0:
-            # Take one set of clothes from storage
-            storage.increment_resource(ResourceType.CLOTHES, -1)
-            self._wearing_clothes = True
-            self._clothes_wear_timer = 0
-
-    def is_wearing_clothes(self) -> bool:
-        """Check if villager is currently wearing clothes"""
-        return self._wearing_clothes
-
-    def get_clothing_status(self) -> dict:
-        """Get clothing status for debugging"""
-        return {
-            "wearing_clothes": self._wearing_clothes,
-            "clothes_wear_timer": self._clothes_wear_timer,
-            "clothes_durability_mins": CLOTHES_DURABILITY_MINS,
-            "clothes_remaining_mins": (
-                max(0, CLOTHES_DURABILITY_MINS - self._clothes_wear_timer)
-                if self._wearing_clothes
-                else 0
-            ),
-        }
+        return social_utils.calculate_interaction_duration_for_villagers(
+            self, other_villager
+        )

@@ -20,8 +20,7 @@ def build_new_state(dev_mode: bool = False) -> FullState:
 
     # Initialize debug utilities in dev mode
     if dev_mode:
-        debugger = SocialDebugger(state, mastermind._social_manager)
-        mastermind.set_social_debugger(debugger)
+        state.social_debugger = SocialDebugger(state)
 
     return (state, renderer, mastermind)
 
