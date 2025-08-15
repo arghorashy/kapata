@@ -130,10 +130,9 @@ def calculate_opinion_change_for_villagers(
     )
 
     # Compatibility affects opinion change: higher compatibility = more positive change
-    compatibility_factor = (compatibility) * 30 - 15  # -15 to +15
+    equilibrium_point = (compatibility) * 100 - 50  # -100 to 100
 
     # Duration affects opinion change: longer interaction = more change
-    # Range: 0.5x to 1.5x
     duration_multiplier = duration / 10.0
 
     # Personality openness affects opinion change
@@ -144,70 +143,20 @@ def calculate_opinion_change_for_villagers(
     # Openness multiplier: 0.8 to 1.2x
     openness_multiplier = 0.8 + (average_openness * 0.4)
 
-    # Calculate base opinion change
-    base_change = compatibility_factor
-    base_final_change = int(base_change * duration_multiplier * openness_multiplier)
+    # Difference fromequilibrium pointequilibrium_po
+    diff = (
+        equilibrium_point
+        - villager1.social_instinct.social_opinions.get(villager2.get_id()).score
+    )
 
-    # Apply current opinion influence
-    current_opinion = villager1.social_instinct.social_opinions.get(villager2.get_id())
-    if current_opinion:
-        opinion_influence = current_opinion.score / 10
-        base_final_change = int(base_final_change + opinion_influence)
+    # Calculate base opinion change
+    change = (diff / 10) * duration_multiplier * openness_multiplier
 
     # Let's add a normally distributed random factor
-    random_modifier = max(0, random.gauss(0, 3 + abs(base_final_change) / 3))
-    base_final_change += random_modifier
+    random_modifier = max(0, random.gauss(0, 10))
+    change += random_modifier
 
-    # Apply resistance based on current opinion
-    current_opinion = villager1.social_instinct.social_opinions.get(villager2.get_id())
-    if current_opinion:
-        resistance_multiplier = calculate_opinion_resistance(
-            current_opinion.score, base_final_change
-        )
-        final_change = int(base_final_change * resistance_multiplier)
-    else:
-        # No existing opinion, so no resistance
-        final_change = base_final_change
-
-    # Ensure reasonable bounds (-10 to +15)
-    return final_change
-
-
-def calculate_opinion_resistance(current_opinion: int, proposed_change: int) -> float:
-    """
-    Calculate resistance multiplier for opinion changes.
-
-    We want to create some resistance to opinion of people getting to the extremes.
-
-    Args:
-      current_opinion: Current opinion score (-100 to 100)
-      proposed_change: The proposed change to the opinion
-
-    Returns:
-      Multiplier between 0.0 and 1.0, where 1.0 = no resistance, 0.0 = complete resistance
-    """
-    # No resistance within neutral zone (-50 to +50)
-    if -50 <= current_opinion <= 50:
-        return 1.0
-
-    # Calculate resistance only when moving away from 0
-    if current_opinion > 50 and proposed_change > 0:
-        # Positive opinion, trying to make it more positive
-        # Resistance increases linearly from 50 to 100
-        distance_from_neutral = current_opinion - 50
-        resistance_strength = distance_from_neutral / 50.0  # 0.0 to 1.0
-        return 1.0 - (resistance_strength * 0.9)  # Max 90% resistance at 100
-
-    elif current_opinion < -50 and proposed_change < 0:
-        # Negative opinion, trying to make it more negative
-        # Resistance increases linearly from -50 to -100
-        distance_from_neutral = abs(current_opinion) - 50
-        resistance_strength = distance_from_neutral / 50.0  # 0.0 to 1.0
-        return 1.0 - (resistance_strength * 0.9)  # Max 90% resistance at -100
-
-    else:
-        # Moving toward 0 (moderating opinion) - no resistance
-        return 1.0
+    return int(change)
 
 
 def record_interaction(
