@@ -5,7 +5,7 @@ import time
 from typing import TYPE_CHECKING, Callable
 
 from custom_logging import debug_log
-from emitter_token import EmitterTokenBase
+from emitter_token import EventEmitterToken
 from event_emitter import EventEmitter, Listener
 
 # Needed to avoid circular dependencies due to type hints.
@@ -24,17 +24,23 @@ MINS_IN_YEAR = MINS_IN_MONTH * MONTHS_IN_YEAR
 DAYS_IN_YEAR = DAYS_IN_MONTH * MONTHS_IN_YEAR
 
 
-class ClockEmitterToken(EmitterTokenBase):
+class ClockEmitterToken(EventEmitterToken):
     def __init__(
         self,
         unlisten: Callable,
         suspend: Callable,
         resume: Callable,
-        defer_until: Callable,
+        on_timestamp: Callable,
     ):
         super().__init__(unlisten, suspend, resume)
+        self.on_timestamp = on_timestamp
 
     def defer_until(self, timestep: int):
+        if not self.on_timestamp(self.resume, timestep):
+            # Defer timestamp is in the past, so on_timestamp didn't schedule
+            # anything and we don't need to do anything.
+            return
+
         self.suspend()
 
 
@@ -63,17 +69,6 @@ class Clock(EventEmitter):
                     self.emit("rerender_for_user_input", timestep=self._timestep)
                 time_passed = self.get_current_time_ms() - start_time
             self.quarter_tick()
-
-    def _defer_listener_until(self, event: str, id: int, timestep: int):
-        if event in self._listeners and id in self._listeners[event]:
-            listener = self._listeners[event][id]
-            listener.suspend()
-
-            def deferred():
-                listener._callback()
-                listener.resume()
-
-            self.on_timestamp(deferred, timestep)
 
     def get_real_timedate(self):
         return timestep_to_real_timedate(self._timestep)
@@ -111,11 +106,6 @@ class Clock(EventEmitter):
     def on_rerender_for_user_input(self, callback) -> ClockEmitterToken:
         return self.listen("rerender_for_user_input", callback, True, True)
 
-    def on_timestamp(self, callback, timestamp: int) -> None:
-        if timestamp not in self._timestamp_listeners:
-            self._timestamp_listeners[timestamp] = []
-        self._timestamp_listeners[timestamp].append(Listener(callback))
-
     def get_time(self) -> int:
         """Get the current simulation time in minutes."""
         return int(self._timestep)
@@ -132,6 +122,22 @@ class Clock(EventEmitter):
             for listener in self._timestamp_listeners[self._timestep]:
                 listener()
             del self._timestamp_listeners[self._timestep]
+
+    def _build_new_token(self, event: str, id: int) -> ClockEmitterToken:
+        return ClockEmitterToken(
+            lambda: self._unlisten(event, id),
+            lambda: self._suspend_listener(event, id),
+            lambda: self._resume_listener(event, id),
+            lambda callback, timestamp: self._on_timestamp(callback, timestamp),
+        )
+
+    def _on_timestamp(self, callback, timestamp: int) -> bool:
+        if timestamp < self._timestep:
+            return False
+        if timestamp not in self._timestamp_listeners:
+            self._timestamp_listeners[timestamp] = []
+        self._timestamp_listeners[timestamp].append(Listener(callback))
+        return True
 
 
 def timestep_to_real_date(step):

@@ -49,11 +49,7 @@ class EventEmitter:
             self._listeners[event] = dict()
         id = self._get_id()
         self._listeners[event][id] = Listener(callback, with_args, hi_pri)
-        return EventEmitterToken(
-            lambda: self._unlisten(event, id),
-            lambda: self._suspend_listener(event, id),
-            lambda: self._resume_listener(event, id),
-        )
+        return self._build_new_token(event, id)
 
     def _unlisten(self, event: str, id: int):
         if event in self._listeners and id in self._listeners[event]:
@@ -71,6 +67,13 @@ class EventEmitter:
                 self._listeners[event] = dict()
             self._listeners[event][id] = listener
             del self._suspended_listeners[id]
+
+    def _build_new_token(self, event: str, id: int) -> EventEmitterToken:
+        return EventEmitterToken(
+            lambda: self._unlisten(event, id),
+            lambda: self._suspend_listener(event, id),
+            lambda: self._resume_listener(event, id),
+        )
 
     def _get_id(self):
         id = self._next_id

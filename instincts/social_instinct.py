@@ -94,6 +94,12 @@ class SocialInstinct(InstinctBase):
                 # We're the target - do nothing until interaction starts
                 # This prevents targets from taking premature social actions
                 pass
+        else:
+            # Villager is socializing. Let's stop doing checks until the interaction ends
+            # for efficiency.
+            self.villager.defer_vibe_until(
+                interaction.start_time + interaction.duration
+            )
 
     def _register_new_interaction(self) -> None:
         """Find a partner and register a new social interaction."""

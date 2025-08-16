@@ -32,10 +32,13 @@ class Creature(MapItemBase):
 
         self._is_asleep = False
 
-        self._state.clock.on_tick(self.__vibe)
+        self._clock_token = self._state.clock.on_tick(self.__vibe)
 
         if test_tired:
             self._sleepiness = 30
+
+    def defer_vibe_until(self, timestep: int):
+        self._clock_token.defer_until(timestep)
 
     def get_loc(self) -> Coords:
         return self._loc
